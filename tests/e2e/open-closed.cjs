@@ -65,7 +65,13 @@ function nptMoment(h, m, s = 0) {
     await page.goto(BASE + "/p/the-chicken-box", { waitUntil: "networkidle2" });
     await page.waitForSelector(NE ? "button[aria-label^='थप्नुहोस्']" : "button[aria-label='Add: Combo 1']", { timeout: 20000 });
     await page.evaluate(() => { const b = document.querySelector("button[aria-label='Add: Combo 1'], button[aria-label^='थप्नुहोस्']"); b.click(); });
-    await sleep(500);
+    // The click only counts once React has hydrated. Wait for the basket to actually hold a line instead of
+    // guessing with a fixed pause, otherwise the run fails on a slow first load rather than a real fault.
+    await page.waitForFunction(() => {
+      try { return (JSON.parse(localStorage.getItem("cm-basket-v1") || "{}").lines || []).length > 0; } catch { return false; }
+    }, { timeout: 15000 }).catch(() => {});
+    const added = await page.evaluate(() => { try { return (JSON.parse(localStorage.getItem("cm-basket-v1") || "{}").lines || []).length; } catch { return 0; } });
+    ok(`${mo.label}: tapping Add really puts the item in the basket`, added > 0, String(added));
     await page.goto(BASE + "/basket", { waitUntil: "networkidle2" });
     await page.waitForSelector("main li", { timeout: 20000 });
     await sleep(600);
