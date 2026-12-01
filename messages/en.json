@@ -176,7 +176,12 @@
     "clear": "Empty basket",
     "dismiss": "Dismiss",
     "subtotal": "Subtotal",
-    "addMore": "Add more"
+    "addMore": "Add more",
+    "viewBasket": "View basket",
+    "itemCount": "{count} items",
+    "itemCountOne": "1 item",
+    "payNote": "Pay cash or QR at the door. Nothing is charged online.",
+    "privateNote": "Your name and phone are not saved on this website — the order goes straight to WhatsApp."
   },
   "bar": {
     "basket": "Basket",

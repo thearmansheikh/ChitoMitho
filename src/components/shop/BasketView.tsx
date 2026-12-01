@@ -31,7 +31,18 @@ export default function BasketView({ config, areas, offers }: { config: OrderCon
     return (
       <div className="space-y-4">
         <PageHeader icon="🧺" tone="blue" title={t("title")} />
-        <div className="min-h-[60vh]" aria-hidden />
+        {/* The basket is read from this phone in a blink. Shimmering rows keep the page from jumping. */}
+        <ul aria-hidden className="space-y-3">
+          {[0, 1, 2].map((i) => (
+            <li key={i} className="flex items-center gap-3 rounded-2xl bg-white p-3.5 shadow-card ring-1 ring-slate-200/70">
+              <span className="h-[56px] w-[56px] flex-none rounded-xl bg-slate-200/70 motion-safe:animate-pulse" />
+              <span className="min-w-0 flex-1 space-y-2">
+                <span className="block h-3.5 w-2/3 rounded bg-slate-200/70 motion-safe:animate-pulse" />
+                <span className="block h-3 w-1/3 rounded bg-slate-200/70 motion-safe:animate-pulse" />
+              </span>
+            </li>
+          ))}
+        </ul>
       </div>
     );
   }
@@ -179,6 +190,10 @@ export default function BasketView({ config, areas, offers }: { config: OrderCon
             return basketMessage(lang, { lines, extras: { ...extras, promo: promoOk ? extras.promo : "" }, total, customer });
           }}
         />
+        <ul className="space-y-1.5 rounded-xl bg-emerald-50 p-3 text-sm text-emerald-900 ring-1 ring-emerald-200">
+          <li className="flex gap-2"><span aria-hidden>💵</span><span>{t("payNote")}</span></li>
+          <li className="flex gap-2"><span aria-hidden>🔒</span><span>{t("privateNote")}</span></li>
+        </ul>
         <button type="button" onClick={clear} className="min-h-[44px] w-full text-sm font-semibold text-brand-red">{t("clear")}</button>
       </div>
     </div>

@@ -4,6 +4,7 @@ import { getLocale, getTranslations } from "next-intl/server";
 import { getMenu, getPlaceBySlug, getSettings } from "@/lib/data";
 import { pick } from "@/lib/names";
 import Menu from "@/components/shop/Menu";
+import StickyBasket from "@/components/shop/StickyBasket";
 import ComingSoon from "@/components/shop/ComingSoon";
 import AgeGate from "@/components/shop/AgeGate";
 import PlaceInfo from "@/components/shop/PlaceInfo";
@@ -114,6 +115,7 @@ export default async function PlacePage({ params }: { params: { slug: string } }
       ) : (
         items.length > 0 ? <Menu place={place} categories={categories} items={items} /> : <ComingSoon place={place} number={settings.whatsapp_number} />
       )}
+      {items.length > 0 && <StickyBasket />}
     </div>
   );
 }
