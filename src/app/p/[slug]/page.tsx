@@ -24,8 +24,9 @@ const LOOK: Record<PlaceType, { icon: ServiceIconName; tone: Tone; href: string;
 
 const SENTENCE = (s: string) => (/[.!?]$/.test(s.trim()) ? s.trim() : s.trim() + ".");
 
-export async function generateMetadata({ params }: { params: { slug: string } }): Promise<Metadata> {
-  const place = await getPlaceBySlug(params.slug);
+export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
+  const { slug } = await params;
+  const place = await getPlaceBySlug(slug);
   if (!place) return {};
   const { items } = await getMenu([place.id]);
   const about = place.description ? ` ${SENTENCE(place.description)}` : "";
@@ -39,8 +40,9 @@ export async function generateMetadata({ params }: { params: { slug: string } })
   });
 }
 
-export default async function PlacePage({ params }: { params: { slug: string } }) {
-  const place = await getPlaceBySlug(params.slug);
+export default async function PlacePage({ params }: { params: Promise<{ slug: string }> }) {
+  const { slug } = await params;
+  const place = await getPlaceBySlug(slug);
   if (!place) notFound();
   const locale = await getLocale();
   const n = await getTranslations("nav");

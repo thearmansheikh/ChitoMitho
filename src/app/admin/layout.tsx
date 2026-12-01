@@ -20,7 +20,8 @@ const NAV = [
 
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {
   const configured = !!process.env.NEXT_PUBLIC_SUPABASE_URL && !!process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
-  const user = configured ? (await createClient().auth.getUser()).data.user : null;
+  // Next 16 made the cookie store async, so the Supabase server client is built with await.
+  const user = configured ? (await (await createClient()).auth.getUser()).data.user : null;
 
   return (
     <div className="space-y-4">

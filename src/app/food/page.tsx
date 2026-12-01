@@ -13,12 +13,13 @@ export const metadata: Metadata = pageMeta({
   description: "Order from cafés and restaurants in Dharan. Momo, burgers, coffee and more, delivered to your door. Order on WhatsApp."
 });
 
-export default async function FoodPage({ searchParams }: { searchParams: { q?: string | string[] } }) {
+export default async function FoodPage({ searchParams }: { searchParams: Promise<{ q?: string | string[] }> }) {
   const t = await getTranslations("pages");
   const settings = await getSettings();
   const places = visiblePlaces(await getPlaces("food"), noMenuModeOf(settings));
   const { categories, items } = await getMenu(places.map((p) => p.id));
-  const raw = Array.isArray(searchParams.q) ? searchParams.q[0] : searchParams.q;
+  const { q } = await searchParams;
+  const raw = Array.isArray(q) ? q[0] : q;
   const initialQuery = (raw ?? "").slice(0, 60);
 
   return (

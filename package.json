@@ -6,25 +6,26 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "next lint",
+    "lint": "eslint src",
     "test:unit": "node tests/unit/whatsapp-url.cjs && node tests/unit/places.cjs && node tests/unit/image.cjs && node tests/unit/menu-import.cjs && node tests/unit/open-hours.cjs && node tests/unit/site-url.cjs",
     "test:all": "node tests/run-all.cjs"
   },
   "dependencies": {
     "@supabase/ssr": "^0.12.7",
     "@supabase/supabase-js": "^2.119.0",
-    "next": "14.2.35",
-    "next-intl": "^3.26.5",
-    "react": "^18",
-    "react-dom": "^18"
+    "next": "^16.4.6",
+    "next-intl": "^4.16.2",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
   },
   "devDependencies": {
     "@types/node": "^20",
     "@types/react": "^18",
     "@types/react-dom": "^18",
-    "eslint": "^8",
-    "eslint-config-next": "14.2.35",
+    "eslint": "^9.39.5",
+    "eslint-config-next": "^16.4.6",
     "postcss": "^8",
+    "puppeteer-core": "^23.11.1",
     "sharp": "^0.33.5",
     "tailwindcss": "^3.4.1",
     "typescript": "^5"

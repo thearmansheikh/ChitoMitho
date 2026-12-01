@@ -3,7 +3,8 @@ import { getRequestConfig } from "next-intl/server";
 import { defaultLocale, LOCALE_COOKIE, locales, type Locale } from "@/lib/locale";
 
 export default getRequestConfig(async () => {
-  const c = cookies().get(LOCALE_COOKIE)?.value;
+  // Next 16: cookies() is async now.
+  const c = (await cookies()).get(LOCALE_COOKIE)?.value;
   const locale: Locale = locales.includes(c as Locale) ? (c as Locale) : defaultLocale;
   return {
     locale,
