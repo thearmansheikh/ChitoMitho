@@ -17,6 +17,10 @@ import ClosedNotice from "@/components/shop/ClosedNotice";
 import ReorderCard from "@/components/shop/ReorderCard";
 import OffersStrip from "@/components/shop/OffersStrip";
 import HeroScene from "@/components/ui/HeroScene";
+import AnnouncementBanner from "@/components/AnnouncementBanner";
+import TrustStrip from "@/components/TrustStrip";
+import SocialProof from "@/components/SocialProof";
+import { deliveryFromOf } from "@/lib/orderConfig";
 import ServiceIcon from "@/components/ui/ServiceIcon";
 import SectionTitle from "@/components/ui/SectionTitle";
 import { pageMeta } from "@/lib/seo";
@@ -58,6 +62,8 @@ export default async function Home() {
 
   return (
     <div className="space-y-10">
+      <AnnouncementBanner />
+
       {settings.announcement && (
         <p role="note" className="-mx-4 -mt-6 bg-brand-red px-4 py-2 text-center text-sm font-semibold text-white">
           {settings.announcement}
@@ -97,6 +103,8 @@ export default async function Home() {
 
       {/* Search straddles the bottom edge of the hero, so it is the first thing a hungry person reaches for. */}
       <div className="relative z-10 !-mt-7"><SearchBar /></div>
+
+      <TrustStrip />
 
       <CravingRow />
 
@@ -173,6 +181,8 @@ export default async function Home() {
           <span aria-hidden className="text-slate-300 transition group-hover:text-brand-red">→</span>
         </Link>
       </section>
+
+      <SocialProof deliveryFrom={deliveryFromOf(settings)} />
 
       {/* Contact */}
       <section className="grid grid-cols-2 gap-3">

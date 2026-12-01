@@ -7,6 +7,14 @@ const config: Config = {
       colors: {
         // Slightly darker than the default slate-500 so hint text meets WCAG AA (4.5:1) on the page background.
         slate: { 500: "#5b6b80" },
+        // Design tokens. The older names (brand-blue, brand-red, paper, ink) still work and mean the same
+        // thing: use these in new work so a palette change happens in one place.
+        primary: "#2E5A9C", // trust: header, links, prices
+        "primary-dark": "#234670",
+        accent: "#D62828", // the warm one: calls to action, highlights
+        surface: "#FFFFFF", // cards, sheets
+        page: "#F5F8FD",
+        success: "#15803D", // WhatsApp green, in stock
         "brand-blue": "#2E5A9C",
         "brand-red": "#D62828",
         ink: "#1A2B4C",

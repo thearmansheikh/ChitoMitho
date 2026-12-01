@@ -51,7 +51,10 @@
     "servicesLabel": "Our services",
     "closedOpensToday": "Closed now · Opens {time}",
     "closedOpensTomorrow": "Closed now · Opens tomorrow at {time}",
-    "closedOrderLater": "You can still browse, and order for later."
+    "closedOrderLater": "You can still browse, and order for later.",
+    "reviews": "What customers say",
+    "delivered": "{count}+ orders delivered",
+    "ourPromise": "Our promise to you"
   },
   "services": {
     "food": "Food",
@@ -447,7 +450,8 @@
     "riderArea": "Area where you live or can ride"
   },
   "a11y": {
-    "skip": "Skip to main content"
+    "skip": "Skip to main content",
+    "dismiss": "Close this message"
   },
   "errors": {
     "notFoundTitle": "We could not find that page",
