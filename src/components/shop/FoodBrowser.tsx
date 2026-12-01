@@ -84,20 +84,23 @@ export default function FoodBrowser({ places, categories, items, initialQuery, w
 
   return (
     <div className="space-y-6">
-      <form role="search" onSubmit={(e) => e.preventDefault()} className="flex items-center gap-2 rounded-2xl bg-white p-2 pl-4 shadow-card ring-1 ring-slate-200">
-        <span aria-hidden className="text-xl text-slate-400">🔍</span>
-        <label htmlFor="food-search" className="sr-only">{t("searchLabel")}</label>
-        <input
-          id="food-search" value={q} onChange={(e) => setQ(e.target.value)} type="search" enterKeyHint="search"
-          placeholder={t("searchPlaceholder")} autoComplete="off"
-          className="min-h-[48px] min-w-0 flex-1 bg-transparent text-base placeholder:text-slate-400 focus:outline-none"
-        />
-        {q && (
-          <button type="button" onClick={() => setQ("")} aria-label={t("clear")} className="flex h-11 w-11 flex-none items-center justify-center rounded-full text-xl text-slate-500 hover:bg-slate-100">
-            ×
-          </button>
-        )}
-      </form>
+      {/* Kept under the header while scrolling: on a long list the search is the thing people reach for second. */}
+      <div className="sticky top-[57px] z-20 -mx-4 bg-paper/95 px-4 py-2 backdrop-blur">
+        <form role="search" onSubmit={(e) => e.preventDefault()} className="flex items-center gap-2 rounded-2xl bg-white p-2 pl-4 shadow-card ring-1 ring-slate-200">
+          <span aria-hidden className="text-xl text-slate-400">🔍</span>
+          <label htmlFor="food-search" className="sr-only">{t("searchLabel")}</label>
+          <input
+            id="food-search" value={q} onChange={(e) => setQ(e.target.value)} type="search" enterKeyHint="search"
+            placeholder={t("searchPlaceholder")} autoComplete="off"
+            className="min-h-[48px] min-w-0 flex-1 bg-transparent text-base placeholder:text-slate-400 focus:outline-none"
+          />
+          {q && (
+            <button type="button" onClick={() => setQ("")} aria-label={t("clear")} className="flex h-11 w-11 flex-none items-center justify-center rounded-full text-xl text-slate-500 hover:bg-slate-100">
+              ×
+            </button>
+          )}
+        </form>
+      </div>
 
       <div role="group" aria-label={c("title")} className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4 pb-1">
         {CRAVINGS.map((x) => {
