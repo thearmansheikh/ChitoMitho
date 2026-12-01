@@ -21,6 +21,7 @@ import AnnouncementBanner from "@/components/AnnouncementBanner";
 import TrustStrip from "@/components/TrustStrip";
 import SocialProof from "@/components/SocialProof";
 import { deliveryFromOf } from "@/lib/orderConfig";
+import { BANNER } from "@/lib/config";
 import ServiceIcon from "@/components/ui/ServiceIcon";
 import SectionTitle from "@/components/ui/SectionTitle";
 import { pageMeta } from "@/lib/seo";
@@ -62,9 +63,11 @@ export default async function Home() {
 
   return (
     <div className="space-y-10">
+      {/* One banner, never two: the config banner (src/lib/config.ts) wins while it is switched on, and the
+          admin's announcement from Settings takes over when it is switched off. */}
       <AnnouncementBanner />
 
-      {settings.announcement && (
+      {!BANNER.enabled && settings.announcement && (
         <p role="note" className="-mx-4 -mt-6 bg-brand-red px-4 py-2 text-center text-sm font-semibold text-white">
           {settings.announcement}
         </p>
