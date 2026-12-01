@@ -64,6 +64,7 @@ const QUERY = {
   "burger-club": "club sandwich burger",
 };
 
+const MORE_QUERIES = {"corn-paneer-wrap":"vegetable wrap","fish-finger-wrap":"fish wrap","crunchy-chicken-wrap":"chicken wrap","chicken-hakka-noodles":"chicken noodles","veg-hakka-noodles":"vegetable noodles","pork-hakka-noodles":"pork noodles","egg-hakka-noodles":"egg noodles","mixed-hakka-noodles":"noodles","garden-fresh-salad":"green salad","high-voltage-pork":"pork chops","timur-chicken":"chicken curry","chicken-sadeko":"chicken salad grilled","pork-sadeko":"pork dish","chicken-hot-wings":"chicken wings","pork-chilli":"chilli pork","sausage-fried":"fried sausages","sausage-chilli":"sausage dish","sukuti-sadeko":"dried meat","sukuti-fire":"dried meat chilli","veg-biryani":"vegetable biryani","pork-fried-rice":"fried rice","mixed-fried-rice":"fried rice","club-burger":"burger","margherita":"margherita pizza","funghi":"mushroom pizza","italian":"pizza","paneer-chilli":"paneer","mushroom-cholla":"mushroom dish","peanuts-sadeko":"peanuts snack","wai-wai-sadeko":"noodle snack","chatpate":"street food snack","paneer-pakauda":"paneer fritters","veg-pakauda":"vegetable fritters","french-fries":"french fries","chips-chilli":"potato chilli","plain-omelette":"omelette","sunny-side-up":"fried egg","muesli-bowl":"muesli","kodo-ko-roti":"roti flatbread","fapar-ko-roti":"flatbread","regular-breakfast":"breakfast plate","american-breakfast":"breakfast plate","lokaliko-makai":"corn on the cob","choco-vanilla":"chocolate cake","pineapple":"pineapple cake","black-forest":"black forest cake","white-forest":"cream cake","mocha":"mocha cake","chocolate-cake":"chocolate cake","white-chocolate-cake":"white chocolate cake","kitkat-cake":"chocolate cake slices","chocolate-truffle":"chocolate cake","blueberry-cake":"blueberry cake","mini-cake":"small cake","bento-cake":"cake box","red-velvet-without-cheese-cream":"red velvet cake","red-velvet-with-cheese-cream":"red velvet cake","bento-with-cupcake-normal":"cupcakes","bento-with-cupcake-extra-design":"decorated cupcake"};
 const slugToWords = (s) => s.replace(/-/g, " ").trim();
 
 // Photos seen and rejected: a pizza is not "Sausage Boiled", a rice thali is not "Nepali Salad".
@@ -109,19 +110,21 @@ async function grab(slug, place) {
   fs.mkdirSync(dir, { recursive: true });
   const existing = PHOTO_EXT.map((e) => path.join(dir, slug + e)).find((p) => fs.existsSync(p));
   if (existing) { console.log(`${slug}: already has a photo, skipped`); return "skipped"; }
-  const term = QUERY[slug] || slugToWords(slug);
+  const term = QUERY[slug] || MORE_QUERIES[slug] || slugToWords(slug);
   let results = [];
   for (let attempt = 0; attempt < 3; attempt++) {
     try { results = await search(term); break; } catch (e) { if (attempt === 2) { console.log(`${slug}: search failed (${e.message})`); return "failed"; } await new Promise((r) => setTimeout(r, 2000 * (attempt + 1))); }
   }
   if (!results.length) { console.log(`${slug}: nothing suitable for "${term}"`); return "none"; }
 
-  // Accuracy guard: the photo must actually name the dish. "chocolate truffles" is not a truffle cake.
-  const head = term.trim().split(/\s+/).pop().toLowerCase();
+  // Accuracy guard: the photo's own title or tags must name something in the dish.
+  // Stopped words like "with" and "steam" would match anything, so they are ignored.
+  const STOP = new Set(["with", "without", "and", "the", "of", "extra", "normal", "design", "steam", "jhol", "fresh"]);
+  const words = term.toLowerCase().split(/\s+/).filter((w) => w.length > 2 && !STOP.has(w));
   const names = (r) => ((r.title || "") + " " + (r.tags || []).map((t) => t.name).join(" ")).toLowerCase();
-  const named = results.filter((r) => names(r).includes(head));
+  const named = results.filter((r) => { const n = names(r); return words.some((w) => n.includes(w)); });
   const pool = named.length ? named : [];
-  if (!pool.length) { console.log(`${slug}: no photo whose title names "${head}" — left empty`); return "none"; }
+  if (!pool.length) { console.log(`${slug}: no photo whose title names "${words.join("/")}" — left empty`); return "none"; }
   // Prefer a landscape photo of a sensible size; CC0 only.
   const pick0 = pool.sort((a, b) => {
     const score = (r) => (r.width > r.height ? 2 : 0) + Math.min(2, Math.round(r.width / 1600));
