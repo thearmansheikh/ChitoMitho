@@ -1,0 +1,89 @@
+place,category,dish,name the photo,where to put it
+SAM Cafe & Restro,Nepali Breakfast,Kodo ko Roti,kodo-ko-roti,public/images/raw/sam-cafe-restro
+SAM Cafe & Restro,Nepali Breakfast,Fapar ko Roti,fapar-ko-roti,public/images/raw/sam-cafe-restro
+SAM Cafe & Restro,English Breakfast,Muesli Bowl,muesli-bowl,public/images/raw/sam-cafe-restro
+SAM Cafe & Restro,English Breakfast,Plain Omelette,plain-omelette,public/images/raw/sam-cafe-restro
+SAM Cafe & Restro,English Breakfast,Cheese Omelette,cheese-omelette,public/images/raw/sam-cafe-restro
+SAM Cafe & Restro,English Breakfast,Sunny Side Up,sunny-side-up,public/images/raw/sam-cafe-restro
+SAM Cafe & Restro,English Breakfast,Pancake,pancake,public/images/raw/sam-cafe-restro
+SAM Cafe & Restro,English Breakfast,Bread Omelette,bread-omelette,public/images/raw/sam-cafe-restro
+SAM Cafe & Restro,English Breakfast,Bread Butter Jam,bread-butter-jam,public/images/raw/sam-cafe-restro
+SAM Cafe & Restro,English Breakfast,Regular Breakfast,regular-breakfast,public/images/raw/sam-cafe-restro
+SAM Cafe & Restro,English Breakfast,American Breakfast,american-breakfast,public/images/raw/sam-cafe-restro
+SAM Cafe & Restro,Veg. Appetizer,Lokaliko Makai,lokaliko-makai,public/images/raw/sam-cafe-restro
+SAM Cafe & Restro,Veg. Appetizer,Mustange Aaloo,mustange-aaloo,public/images/raw/sam-cafe-restro
+SAM Cafe & Restro,Veg. Appetizer,Paneer Chilli,paneer-chilli,public/images/raw/sam-cafe-restro
+SAM Cafe & Restro,Veg. Appetizer,Mushroom Cholla,mushroom-cholla,public/images/raw/sam-cafe-restro
+SAM Cafe & Restro,Veg. Appetizer,Peanuts Sadeko,peanuts-sadeko,public/images/raw/sam-cafe-restro
+SAM Cafe & Restro,Veg. Appetizer,Wai Wai Sadeko,wai-wai-sadeko,public/images/raw/sam-cafe-restro
+SAM Cafe & Restro,Veg. Appetizer,Chatpate,chatpate,public/images/raw/sam-cafe-restro
+SAM Cafe & Restro,Veg. Appetizer,Papad Masala,papad-masala,public/images/raw/sam-cafe-restro
+SAM Cafe & Restro,Veg. Appetizer,Paneer Pakauda,paneer-pakauda,public/images/raw/sam-cafe-restro
+SAM Cafe & Restro,Veg. Appetizer,Veg Pakauda,veg-pakauda,public/images/raw/sam-cafe-restro
+SAM Cafe & Restro,Veg. Appetizer,French Fries,french-fries,public/images/raw/sam-cafe-restro
+SAM Cafe & Restro,Veg. Appetizer,Chips Chilli,chips-chilli,public/images/raw/sam-cafe-restro
+SAM Cafe & Restro,WRAP,Corn Paneer Wrap,corn-paneer-wrap,public/images/raw/sam-cafe-restro
+SAM Cafe & Restro,WRAP,Fish Finger Wrap,fish-finger-wrap,public/images/raw/sam-cafe-restro
+SAM Cafe & Restro,WRAP,Crunchy Chicken Wrap,crunchy-chicken-wrap,public/images/raw/sam-cafe-restro
+SAM Cafe & Restro,Hakka Noodles,Chicken Hakka Noodles,chicken-hakka-noodles,public/images/raw/sam-cafe-restro
+SAM Cafe & Restro,Hakka Noodles,Veg Hakka Noodles,veg-hakka-noodles,public/images/raw/sam-cafe-restro
+SAM Cafe & Restro,Hakka Noodles,Pork Hakka Noodles,pork-hakka-noodles,public/images/raw/sam-cafe-restro
+SAM Cafe & Restro,Hakka Noodles,Egg Hakka Noodles,egg-hakka-noodles,public/images/raw/sam-cafe-restro
+SAM Cafe & Restro,Hakka Noodles,Mixed Hakka Noodles,mixed-hakka-noodles,public/images/raw/sam-cafe-restro
+SAM Cafe & Restro,Salad,Garden Fresh Salad,garden-fresh-salad,public/images/raw/sam-cafe-restro
+SAM Cafe & Restro,Salad,Nepali Salad,nepali-salad,public/images/raw/sam-cafe-restro
+SAM Cafe & Restro,Salad,Fruits Salad,fruits-salad,public/images/raw/sam-cafe-restro
+SAM Cafe & Restro,Non-Veg Appetizer,High Voltage Pork,high-voltage-pork,public/images/raw/sam-cafe-restro
+SAM Cafe & Restro,Non-Veg Appetizer,Timur Chicken,timur-chicken,public/images/raw/sam-cafe-restro
+SAM Cafe & Restro,Non-Veg Appetizer,Chicken Chilli,chicken-chilli,public/images/raw/sam-cafe-restro
+SAM Cafe & Restro,Non-Veg Appetizer,Chicken Choila,chicken-choila,public/images/raw/sam-cafe-restro
+SAM Cafe & Restro,Non-Veg Appetizer,Chicken Sadeko,chicken-sadeko,public/images/raw/sam-cafe-restro
+SAM Cafe & Restro,Non-Veg Appetizer,Chicken Hot Wings,chicken-hot-wings,public/images/raw/sam-cafe-restro
+SAM Cafe & Restro,Non-Veg Appetizer,Pork Chilli,pork-chilli,public/images/raw/sam-cafe-restro
+SAM Cafe & Restro,Non-Veg Appetizer,Pork Sadeko,pork-sadeko,public/images/raw/sam-cafe-restro
+SAM Cafe & Restro,Non-Veg Appetizer,Sukuti Sadeko,sukuti-sadeko,public/images/raw/sam-cafe-restro
+SAM Cafe & Restro,Non-Veg Appetizer,Sukuti Fire,sukuti-fire,public/images/raw/sam-cafe-restro
+SAM Cafe & Restro,Sausage,Sausage Fried,sausage-fried,public/images/raw/sam-cafe-restro
+SAM Cafe & Restro,Sausage,Sausage Chilli,sausage-chilli,public/images/raw/sam-cafe-restro
+SAM Cafe & Restro,Sausage,Sausage Boiled,sausage-boiled,public/images/raw/sam-cafe-restro
+SAM Cafe & Restro,Pizza,Margherita,margherita,public/images/raw/sam-cafe-restro
+SAM Cafe & Restro,Pizza,Italian,italian,public/images/raw/sam-cafe-restro
+SAM Cafe & Restro,Pizza,Smoke Chicken,smoke-chicken,public/images/raw/sam-cafe-restro
+SAM Cafe & Restro,Pizza,Funghi,funghi,public/images/raw/sam-cafe-restro
+SAM Cafe & Restro,Pizza,Same Meat Lovers,same-meat-lovers,public/images/raw/sam-cafe-restro
+SAM Cafe & Restro,Biryani,Chicken Biryani,chicken-biryani,public/images/raw/sam-cafe-restro
+SAM Cafe & Restro,Biryani,Egg Biryani,egg-biryani,public/images/raw/sam-cafe-restro
+SAM Cafe & Restro,Biryani,Veg Biryani,veg-biryani,public/images/raw/sam-cafe-restro
+SAM Cafe & Restro,Fried Rice,Pork Fried Rice,pork-fried-rice,public/images/raw/sam-cafe-restro
+SAM Cafe & Restro,Fried Rice,Chicken Fried Rice,chicken-fried-rice,public/images/raw/sam-cafe-restro
+SAM Cafe & Restro,Fried Rice,Veg Fried Rice,veg-fried-rice,public/images/raw/sam-cafe-restro
+SAM Cafe & Restro,Fried Rice,Egg Fried Rice,egg-fried-rice,public/images/raw/sam-cafe-restro
+SAM Cafe & Restro,Fried Rice,Mixed Fried Rice,mixed-fried-rice,public/images/raw/sam-cafe-restro
+SAM Cafe & Restro,Mo: Mo,Pork Mo Steam,pork-mo-steam,public/images/raw/sam-cafe-restro
+SAM Cafe & Restro,Mo: Mo,Pork Momo jhol,pork-momo-jhol,public/images/raw/sam-cafe-restro
+SAM Cafe & Restro,Mo: Mo,Chicken Momo steam,chicken-momo-steam,public/images/raw/sam-cafe-restro
+SAM Cafe & Restro,Mo: Mo,Chicken Momo jhol,chicken-momo-jhol,public/images/raw/sam-cafe-restro
+SAM Cafe & Restro,Mo: Mo,Veg steam momo,veg-steam-momo,public/images/raw/sam-cafe-restro
+SAM Cafe & Restro,Mo: Mo,Veg Momo jhol,veg-momo-jhol,public/images/raw/sam-cafe-restro
+SAM Cafe & Restro,Burger,Club Burger,club-burger,public/images/raw/sam-cafe-restro
+Sweet Treats Dharan,Cakes,Vanilla,vanilla,public/images/raw/sweet-treats
+Sweet Treats Dharan,Cakes,Chocolate Vanilla,chocolate-vanilla,public/images/raw/sweet-treats
+Sweet Treats Dharan,Cakes,Choco Vanilla,choco-vanilla,public/images/raw/sweet-treats
+Sweet Treats Dharan,Cakes,Strawberry,strawberry,public/images/raw/sweet-treats
+Sweet Treats Dharan,Cakes,Pineapple,pineapple,public/images/raw/sweet-treats
+Sweet Treats Dharan,Cakes,Black Forest,black-forest,public/images/raw/sweet-treats
+Sweet Treats Dharan,Cakes,White Forest,white-forest,public/images/raw/sweet-treats
+Sweet Treats Dharan,Cakes,Butterscotch,butterscotch,public/images/raw/sweet-treats
+Sweet Treats Dharan,Cakes,Mocha,mocha,public/images/raw/sweet-treats
+Sweet Treats Dharan,Cakes,Chocolate Cake,chocolate-cake,public/images/raw/sweet-treats
+Sweet Treats Dharan,Cakes,White Chocolate Cake,white-chocolate-cake,public/images/raw/sweet-treats
+Sweet Treats Dharan,Cakes,KitKat Cake,kitkat-cake,public/images/raw/sweet-treats
+Sweet Treats Dharan,Cakes,Chocolate Truffle,chocolate-truffle,public/images/raw/sweet-treats
+Sweet Treats Dharan,Cakes,Blueberry Cake,blueberry-cake,public/images/raw/sweet-treats
+Sweet Treats Dharan,Cakes,Caramel Cake,caramel-cake,public/images/raw/sweet-treats
+Sweet Treats Dharan,Cakes,Red Velvet without cheese cream,red-velvet-without-cheese-cream,public/images/raw/sweet-treats
+Sweet Treats Dharan,Cakes,Red Velvet with cheese cream,red-velvet-with-cheese-cream,public/images/raw/sweet-treats
+Sweet Treats Dharan,Cakes,Bento Cake,bento-cake,public/images/raw/sweet-treats
+Sweet Treats Dharan,Cakes,Mini Cake,mini-cake,public/images/raw/sweet-treats
+Sweet Treats Dharan,Cakes,Bento with Cupcake (Normal),bento-with-cupcake-normal,public/images/raw/sweet-treats
+Sweet Treats Dharan,Cakes,Bento with Cupcake (Extra Design),bento-with-cupcake-extra-design,public/images/raw/sweet-treats
