@@ -3,6 +3,7 @@
 update public.items i set image_url = '/images/menu/sam-cafe-restro/' || v.file || '.webp'
 from public.places p, (values
   ('Bread Butter Jam', 'bread-butter-jam'),
+  ('Bread Omelette', 'bread-omelette'),
   ('Cheese Omelette', 'cheese-omelette'),
   ('Chicken Biryani', 'chicken-biryani'),
   ('Chicken Chilli', 'chicken-chilli'),

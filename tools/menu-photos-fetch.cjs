@@ -65,6 +65,13 @@ const QUERY = {
 };
 
 const slugToWords = (s) => s.replace(/-/g, " ").trim();
+
+// Photos seen and rejected: a pizza is not "Sausage Boiled", a rice thali is not "Nepali Salad".
+// Listed here so no later run quietly puts them back.
+const REJECTED = new Set([
+  "sausage-boiled", "nepali-salad", "vanilla", "chocolate-vanilla",
+  "strawberry", "butterscotch", "cake-truffle", "italian",
+]);
 const rawDir = (place) => `public/images/raw/${place}`;
 const CREDITS = "documents/menu-photo-credits.csv";
 
@@ -97,6 +104,7 @@ async function search(term) {
 }
 
 async function grab(slug, place) {
+  if (REJECTED.has(slug)) { console.log(`${slug}: marked as rejected, left empty`); return "none"; }
   const dir = rawDir(place);
   fs.mkdirSync(dir, { recursive: true });
   const existing = PHOTO_EXT.map((e) => path.join(dir, slug + e)).find((p) => fs.existsSync(p));
@@ -119,13 +127,23 @@ async function grab(slug, place) {
     const score = (r) => (r.width > r.height ? 2 : 0) + Math.min(2, Math.round(r.width / 1600));
     return score(b) - score(a);
   });
-  // A dead link should not cost the dish its photo: try the next few candidates.
-  let res = null, pick = null;
+  // A dead link should not cost the dish its photo. Wikimedia hands out 429s under load, so retry with a
+  // pause, try the next candidate, and only as a last resort take Openverse's own resized copy.
+  let res = null, pick = null, viaThumb = false;
   for (const cand of pick0.slice(0, 4)) {
+    for (let attempt = 0; attempt < 3 && !res; attempt++) {
+      try {
+        const r = await fetch(cand.url, { headers: { "User-Agent": "chitto-mitho-menu/1.0 (menu photos)" } });
+        if (r.ok) { res = r; pick = cand; break; }
+        if (r.status !== 429 && r.status >= 400 && r.status < 500) break; // not worth retrying
+      } catch { /* network wobble: pause and retry */ }
+      await new Promise((r2) => setTimeout(r2, 2500 * (attempt + 1)));
+    }
+    if (res) break;
     try {
-      const r = await fetch(cand.url, { headers: { "User-Agent": "chitto-mitho-menu" } });
-      if (r.ok) { res = r; pick = cand; break; }
-    } catch { /* try the next one */ }
+      const t = await fetch(cand.thumbnail, { headers: { "User-Agent": "chitto-mitho-menu/1.0 (menu photos)" } });
+      if (t.ok) { res = t; pick = cand; viaThumb = true; break; }
+    } catch { /* keep looking */ }
   }
   if (!res) { console.log(`${slug}: every download link failed`); return "failed"; }
   const type = (res.headers.get("content-type") || "").split(";")[0];
@@ -136,6 +154,7 @@ async function grab(slug, place) {
   const credits = fs.existsSync(CREDITS) ? fs.readFileSync(CREDITS, "utf8") : "place,dish,searched for,photo title,creator,licence,source page\n";
   fs.writeFileSync(CREDITS, credits + [place, slug, term, pick.title, pick.creator, pick.license, pick.foreign_landing_url]
     .map((c) => (/[",]/.test(String(c)) ? `"${String(c).replace(/"/g, '""')}"` : String(c))).join(",") + "\r\n");
+  if (viaThumb) console.log(`${slug}: using Openverse resized copy`);
   console.log(`${slug}: ${Math.round(buf.length / 1024)} KB from ${pick.provider} — "${pick.title}" by ${pick.creator} (${pick.license})`);
   return "ok";
 }
