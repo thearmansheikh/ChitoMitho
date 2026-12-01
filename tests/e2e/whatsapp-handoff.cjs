@@ -108,8 +108,11 @@ async function run(browser, prof) {
   const sendBtn = await page.evaluateHandle(() => [...document.querySelectorAll("[role=dialog] button")].find((x) => /Open WhatsApp/.test(x.textContent)));
   await sendBtn.scrollIntoView();
   await sendBtn.click();
-  // Everything below must already have happened as a direct result of that one tap.
-  await sleep(1500);
+  // Wait for the tab to report itself rather than for a stopwatch: a new tab can take a moment on a cold
+  // page, and timing out first made every check below fail on a run where the order was fine.
+  const waiting = prof.mobile ? waRequests : popups;
+  for (let i = 0; i < 30 && waiting.length === 0; i++) await sleep(200);
+  await sleep(300); // let the new tab's address settle
   const urls = prof.mobile ? waRequests : popups;
   ok(`Send: WhatsApp opens (${prof.mobile ? "in this tab" : "in a new tab"})`, urls.length === 1, JSON.stringify(log));
   const url = urls[0] || "";
