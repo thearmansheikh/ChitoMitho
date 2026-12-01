@@ -15,23 +15,27 @@ export default function AnnouncementBanner() {
   const locale = useLocale();
   const t = useTranslations("a11y");
   const text = locale === "ne" && BANNER.textNe ? BANNER.textNe : BANNER.text;
-  const [shown, setShown] = useState(false);
+  // Rendered on the server too, so it is in the HTML and shows before any JavaScript runs on a slow phone.
+  // If this visitor closed this exact message before, it is hidden again on the first tick after load.
+  const [shown, setShown] = useState(true);
 
   useEffect(() => {
-    if (!BANNER.enabled || !text) return;
+    if (!BANNER.enabled || !text) {
+      setShown(false);
+      return;
+    }
     try {
       const raw = localStorage.getItem(KEY);
       if (raw) {
         const saved = JSON.parse(raw) as { text?: string; until?: number };
-        if (saved.text === text && (saved.until ?? 0) > Date.now()) return; // still dismissed
+        if (saved.text === text && (saved.until ?? 0) > Date.now()) setShown(false); // still dismissed
       }
     } catch {
       /* a broken or blocked store just means the banner shows */
     }
-    setShown(true);
   }, [text]);
 
-  if (!shown) return null;
+  if (!BANNER.enabled || !text || !shown) return null;
 
   return (
     <div role="note" className="-mx-4 -mt-6 flex items-start gap-2 bg-accent px-4 py-2.5 text-white">

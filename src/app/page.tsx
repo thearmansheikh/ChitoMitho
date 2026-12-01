@@ -92,11 +92,7 @@ export default async function Home() {
               <ServiceIcon name="anything" className="mr-2 h-6 w-6" /> {t("ctaAnything")}
             </Link>
           </div>
-          <ul className="mt-5 flex flex-wrap gap-2 text-xs font-semibold">
-            {[t("chipHours"), t("chipPay"), t("chipWhatsapp")].map((chip) => (
-              <li key={chip} className="rounded-full bg-black/20 px-3 py-1 ring-1 ring-white/15">{chip}</li>
-            ))}
-          </ul>
+          {/* The three trust points live in the strip directly under the search, so they are not repeated here. */}
         </div>
         <HeroScene />
       </section>
