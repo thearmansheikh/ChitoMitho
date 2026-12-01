@@ -1,0 +1,163 @@
+// Fetches an openly licensed (CC0) photograph for a dish from Openverse and saves it as the original,
+// ready for tools/menu-photos.cjs to shrink. Records where each photo came from in a credits file.
+//
+//   node tools/menu-photos-fetch.cjs --place=sam-cafe-restro --dish=chicken-biryani
+//   node tools/menu-photos-fetch.cjs --place=sam-cafe-restro --all        (every dish still missing a photo)
+//
+// Only CC0 is accepted: public domain, usable commercially, no attribution required. Nothing is overwritten.
+const fs = require("fs");
+const path = require("path");
+
+const PHOTO_EXT = [".jpg", ".jpeg", ".png", ".webp"];
+// Dish names that a plain search gets wrong.
+const QUERY = {
+  "same-meat-lovers": "meat lovers pizza",
+  "pork-mo-steam": "momo dumplings steamed",
+  "chicken-momo-steam": "momo dumplings",
+  "veg-steam-momo": "vegetable momo dumplings",
+  "pork-momo-jhol": "momo jhol soup dumplings",
+  "chicken-momo-jhol": "momo jhol soup dumplings",
+  "veg-momo-jhol": "momo jhol dumplings",
+  "lokaliko-makai": "grilled corn on the cob",
+  "mustange-aaloo": "potato curry bowl",
+  "mushroom-cholla": "mushroom curry",
+  "mushroom-cholla ": "mushroom curry",
+  "wai-wai-sadeko": "instant noodle snack",
+  "chatpate": "chatpate street food",
+  "papad-masala": "papadum",
+  "pakauda": "pakora fritters",
+  "pakauda-paneer": "paneer pakora",
+  "chips-chilli": "chilli potato fries",
+  "sukuti-fire": "dried meat chilli",
+  "sukuti-sadeko": "dried meat salad",
+  "pork-special": "pork chilli dish",
+  "choila": "choila meat dish",
+  "timur-chicken": "chicken timur nepali",
+  "kodo-ko-roti": "millet flatbread roti",
+  "fapar-ko-roti": "buckwheat flatbread",
+  "muesli": "muesli bowl breakfast",
+  "omelette": "omelette breakfast",
+  "omelette-cheese": "cheese omelette",
+  "egg-sunnyside": "fried egg sunny side up",
+  "toast-jam": "toast with jam",
+  "breakfast-set": "english breakfast plate",
+  "breakfast-american": "american breakfast plate",
+  "salad-garden": "garden salad plate",
+  "salad-fruit": "fruit salad bowl",
+  "bento-cake": "bento cake",
+  "mini-cake": "small cake",
+  "cupcake": "cupcake",
+  "cupcake-extra": "decorated cupcake",
+  "cake-white-forest": "white forest cake",
+  "cake-black-forest": "black forest cake",
+  "cake-red-velvet": "red velvet cake",
+  "cake-kitkat": "chocolate bar cake",
+  "cake-truffle": "chocolate truffle cake",
+  "cake-blueberry": "blueberry cake",
+  "cake-caramel": "caramel cake",
+  "cake-butterscotch": "butterscotch cake",
+  "cake-pineapple": "pineapple cake",
+  "cake-strawberry": "strawberry cake",
+  "cake-vanilla": "vanilla cake",
+  "cake-chocolate": "chocolate cake",
+  "cake-mocha": "mocha cake",
+  "burger-club": "club sandwich burger",
+};
+
+const slugToWords = (s) => s.replace(/-/g, " ").trim();
+const rawDir = (place) => `public/images/raw/${place}`;
+const CREDITS = "documents/menu-photo-credits.csv";
+
+function readCsv(p) {
+  return fs.readFileSync(p, "utf8").trim().split(/\r?\n/).slice(1).map((line) => {
+    const cells = []; let cur = "", q = false;
+    for (let i = 0; i < line.length; i++) { const ch = line[i];
+      if (q) { if (ch === '"' && line[i + 1] === '"') { cur += '"'; i++; } else if (ch === '"') q = false; else cur += ch; }
+      else if (ch === '"') q = true; else if (ch === ",") { cells.push(cur); cur = ""; } else cur += ch; }
+    cells.push(cur);
+    return { category: cells[0], name: cells[1] };
+  });
+}
+const slugOf = (s) => s.toLowerCase().replace(/[’']/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+const PLACES = { "sam-cafe-restro": "documents/menu-import/sam-cafe-restro.csv", "sweet-treats": "documents/menu-import/sweet-treats-dharan.csv" };
+
+async function search(term) {
+  const url = `https://api.openverse.org/v1/images/?q=${encodeURIComponent(term)}&license=cc0&page_size=12&extension=jpg`;
+  const res = await fetch(url, { headers: { "User-Agent": "chitto-mitho-menu (contact: site owner)" } });
+  if (!res.ok) throw new Error(`search failed ${res.status}`);
+  const json = await res.json();
+  // Only sources that describe their photos in words we can check, by a named photographer.
+  const TRUSTED = ["wikimedia", "wordpress"];
+  return (json.results || []).filter((r) =>
+    r.width >= 800 && r.height >= 600 &&
+    TRUSTED.includes(r.provider) &&
+    r.creator && String(r.creator).trim() !== "" &&
+    r.title && String(r.title).trim() !== ""
+  );
+}
+
+async function grab(slug, place) {
+  const dir = rawDir(place);
+  fs.mkdirSync(dir, { recursive: true });
+  const existing = PHOTO_EXT.map((e) => path.join(dir, slug + e)).find((p) => fs.existsSync(p));
+  if (existing) { console.log(`${slug}: already has a photo, skipped`); return "skipped"; }
+  const term = QUERY[slug] || slugToWords(slug);
+  let results = [];
+  for (let attempt = 0; attempt < 3; attempt++) {
+    try { results = await search(term); break; } catch (e) { if (attempt === 2) { console.log(`${slug}: search failed (${e.message})`); return "failed"; } await new Promise((r) => setTimeout(r, 2000 * (attempt + 1))); }
+  }
+  if (!results.length) { console.log(`${slug}: nothing suitable for "${term}"`); return "none"; }
+
+  // Accuracy guard: the photo must actually name the dish. "chocolate truffles" is not a truffle cake.
+  const head = term.trim().split(/\s+/).pop().toLowerCase();
+  const names = (r) => ((r.title || "") + " " + (r.tags || []).map((t) => t.name).join(" ")).toLowerCase();
+  const named = results.filter((r) => names(r).includes(head));
+  const pool = named.length ? named : [];
+  if (!pool.length) { console.log(`${slug}: no photo whose title names "${head}" — left empty`); return "none"; }
+  // Prefer a landscape photo of a sensible size; CC0 only.
+  const pick0 = pool.sort((a, b) => {
+    const score = (r) => (r.width > r.height ? 2 : 0) + Math.min(2, Math.round(r.width / 1600));
+    return score(b) - score(a);
+  });
+  // A dead link should not cost the dish its photo: try the next few candidates.
+  let res = null, pick = null;
+  for (const cand of pick0.slice(0, 4)) {
+    try {
+      const r = await fetch(cand.url, { headers: { "User-Agent": "chitto-mitho-menu" } });
+      if (r.ok) { res = r; pick = cand; break; }
+    } catch { /* try the next one */ }
+  }
+  if (!res) { console.log(`${slug}: every download link failed`); return "failed"; }
+  const type = (res.headers.get("content-type") || "").split(";")[0];
+  if (!/^image\//.test(type)) { console.log(`${slug}: not an image (${type})`); return "failed"; }
+  const buf = Buffer.from(await res.arrayBuffer());
+  const ext = type === "image/png" ? ".png" : type === "image/webp" ? ".webp" : ".jpg";
+  fs.writeFileSync(path.join(dir, slug + ext), buf);
+  const credits = fs.existsSync(CREDITS) ? fs.readFileSync(CREDITS, "utf8") : "place,dish,searched for,photo title,creator,licence,source page\n";
+  fs.writeFileSync(CREDITS, credits + [place, slug, term, pick.title, pick.creator, pick.license, pick.foreign_landing_url]
+    .map((c) => (/[",]/.test(String(c)) ? `"${String(c).replace(/"/g, '""')}"` : String(c))).join(",") + "\r\n");
+  console.log(`${slug}: ${Math.round(buf.length / 1024)} KB from ${pick.provider} — "${pick.title}" by ${pick.creator} (${pick.license})`);
+  return "ok";
+}
+
+(async () => {
+  const place = (process.argv.find((a) => a.startsWith("--place=")) || "").slice(8);
+  const dish = (process.argv.find((a) => a.startsWith("--dish=")) || "").slice(7);
+  if (!PLACES[place]) { console.error("use --place=sam-cafe-restro or --place=sweet-treats"); process.exit(1); }
+
+  if (dish) { await grab(dish, place); return; }
+
+  const dishes = readCsv(PLACES[place]).map((d) => slugOf(d.name));
+  const dir = rawDir(place);
+  const have = new Set(fs.existsSync(dir) ? fs.readdirSync(dir).map((f) => path.basename(f, path.extname(f))) : []);
+  const missing = dishes.filter((d) => !have.has(d));
+  console.log(`${place}: ${dishes.length} dishes, ${dishes.length - missing.length} already have a photo, fetching ${missing.length}`);
+  let ok = 0, none = 0;
+  for (const d of missing) {
+    let r = "failed";
+    try { r = await grab(d, place); } catch (e) { console.log(`${d}: error ${e.message}`); }
+    if (r === "ok") ok++; else if (r === "none") none++;
+    await new Promise((r2) => setTimeout(r2, 600)); // be kind to the public API
+  }
+  console.log(`fetched ${ok}, nothing suitable ${none}`);
+})();
