@@ -3,6 +3,28 @@ import { redirectRules } from "./src/lib/siteUrl.mjs";
 
 const withNextIntl = createNextIntlPlugin("./src/i18n.ts");
 
+// Content-Security-Policy. `'unsafe-inline'` is needed for scripts (Next's hydration data and the
+// JSON-LD blocks) and styles (React writes style attributes); everything else is locked to the site
+// itself and Supabase. A nonce would remove it, but that makes every page render per request.
+// Dev also needs eval and the HMR websocket; the build that ships to Vercel never takes that branch.
+const dev = process.env.NODE_ENV !== "production";
+const csp = [
+  "default-src 'self'",
+  "base-uri 'self'",
+  "object-src 'none'",
+  "frame-ancestors 'self'",
+  "form-action 'self'",
+  `script-src 'self' 'unsafe-inline'${dev ? " 'unsafe-eval'" : ""}`,
+  "style-src 'self' 'unsafe-inline'",
+  "img-src 'self' data: blob: https://*.supabase.co",
+  "media-src 'self' https://*.supabase.co",
+  "font-src 'self' data:",
+  `connect-src 'self' https://*.supabase.co${dev ? " ws://localhost:* http://localhost:*" : ""}`,
+  "worker-src 'self' blob:",
+  "manifest-src 'self'",
+  "upgrade-insecure-requests",
+].join("; ");
+
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   // Lets a second build (for example a domain rehearsal) use its own folder: NEXT_DIST_DIR=.next-rehearsal
@@ -15,8 +37,7 @@ const nextConfig = {
   async redirects() {
     return redirectRules();
   },
-  // Small, safe set of security headers. No CSP: it needs the inline styles and scripts the framework
-  // emits, so that deserves its own careful pass rather than a guess.
+  // Small, safe set of security headers.
   async headers() {
     return [
       {
@@ -26,6 +47,7 @@ const nextConfig = {
           { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
           { key: "X-Frame-Options", value: "SAMEORIGIN" },
           { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=(self)" },
+          { key: "Content-Security-Policy", value: csp },
         ],
       },
     ];
