@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Card } from "@/components/admin/ui";
 import DashboardStats from "@/components/admin/DashboardStats";
 import OrdersInsights from "@/components/admin/OrdersInsights";
+import VisitorInsights from "@/components/admin/VisitorInsights";
 
 const TILES = [
   ["/admin/orders", "Orders", "Every order saved, live"],
@@ -31,6 +32,7 @@ export default function AdminHome() {
         ))}
       </div>
       <OrdersInsights />
+      <VisitorInsights />
     </div>
   );
 }

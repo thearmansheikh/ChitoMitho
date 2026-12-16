@@ -6,6 +6,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { useBasket, type BasketLine, type LineOption } from "@/context/BasketContext";
 import { formatNPR } from "@/lib/format";
 import { pick } from "@/lib/names";
+import { track } from "@/lib/track";
 import { cleanOptions } from "@/lib/options";
 import type { PlaceType } from "@/types/db";
 import DishTile from "@/components/ui/DishTile";
@@ -85,6 +86,7 @@ export default function ItemSheet({ item, line, placeType, tileText, onClose }: 
       options.length ? { ...line, key, price: unit, basePrice: line.price, options } : line,
       { qty, note },
     );
+    track("item_added_to_basket", { item: line.itemId, qty });
     onClose();
   }
 

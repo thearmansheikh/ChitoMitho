@@ -5,6 +5,7 @@ import { useTranslations } from "next-intl";
 import { lineKey, useBasket, type BasketLine } from "@/context/BasketContext";
 import { cleanOptions } from "@/lib/options";
 import ItemSheet, { type SheetItem } from "./ItemSheet";
+import { track } from "@/lib/track";
 
 export default function AddToBasket({ line, available, label, item }: {
   line: Omit<BasketLine, "qty" | "note">;
@@ -41,7 +42,7 @@ export default function AddToBasket({ line, available, label, item }: {
   if (qty === 0) {
     return (
       <button
-        type="button" onClick={() => add(line)} aria-label={`${t("add")}: ${label}`}
+        type="button" onClick={() => { add(line); track("item_added_to_basket", { item: line.itemId }); }} aria-label={`${t("add")}: ${label}`}
         className="inline-flex min-h-[44px] min-w-[88px] items-center justify-center gap-1 rounded-full bg-brand-red px-4 font-bold text-white shadow-md shadow-brand-red/30 transition active:scale-90"
       >
         <span aria-hidden className="text-lg leading-none">+</span> {t("add")}

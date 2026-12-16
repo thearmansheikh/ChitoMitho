@@ -5,6 +5,7 @@ import { useLocale } from "next-intl";
 import { useBasket } from "@/context/BasketContext";
 import { buildWhatsAppUrl, greetingMessage, placeOrderMessage, type Lang } from "@/lib/whatsapp";
 import { logWhatsAppUrl } from "@/lib/openWhatsApp";
+import { track } from "@/lib/track";
 
 /** Lets the basket page open the details form when a WhatsApp button elsewhere is tapped. */
 export const ORDER_REQUEST_EVENT = "cm:order-request";
@@ -41,6 +42,7 @@ export default function WhatsAppLink({ number, basketAware = false, placeName, m
       return;
     }
     logWhatsAppUrl(href);
+    track("whatsapp_icon_clicked");
   }
 
   return (

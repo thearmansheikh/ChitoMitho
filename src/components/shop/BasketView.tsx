@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect } from "react";
 import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
 import { lineKey, useBasket } from "@/context/BasketContext";
@@ -8,6 +9,7 @@ import { pick } from "@/lib/names";
 import { basketMessage } from "@/lib/whatsapp";
 import { checkPromo } from "@/lib/promo";
 import { giftIssues } from "@/lib/gift";
+import { track } from "@/lib/track";
 import type { Area, Offer, Service } from "@/types/db";
 import SendOrder, { type OrderConfig } from "@/components/forms/SendOrder";
 import PageHeader from "@/components/ui/PageHeader";
@@ -25,6 +27,11 @@ export default function BasketView({ config, areas, offers }: { config: OrderCon
   const { lines, extras, total, hydrated, setQty, setNote, remove, clear, saveLastOrder, notice, setNotice } = useBasket();
 
   const fixedList = fixedChargeList(areas, locale);
+
+  // Counted once, when the basket page is opened (not on every change to the basket).
+  useEffect(() => {
+    track("basket_opened");
+  }, []);
 
   // The basket is read from this phone, so until it is loaded show only the heading (it is real content, in the server HTML).
   if (!hydrated) {

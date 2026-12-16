@@ -3,6 +3,7 @@
 import { useLocale, useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import { LOCALE_COOKIE } from "@/lib/locale";
+import { track } from "@/lib/track";
 
 export default function LangToggle() {
   const locale = useLocale();
@@ -11,6 +12,7 @@ export default function LangToggle() {
 
   function set(l: "en" | "ne") {
     document.cookie = `${LOCALE_COOKIE}=${l}; path=/; max-age=31536000; samesite=lax`;
+    track("language_changed", { to: l });
     router.refresh();
   }
 

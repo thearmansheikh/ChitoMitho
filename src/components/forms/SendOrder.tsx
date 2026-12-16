@@ -14,6 +14,7 @@ import { buildWhatsAppUrl, type Customer, type Lang } from "@/lib/whatsapp";
 import { openWhatsApp } from "@/lib/openWhatsApp";
 import { deviceKind, newPendingOrder, saveOrder, type SaveOrderItem } from "@/lib/orderSave";
 import { visitorId } from "@/lib/visitor";
+import { track } from "@/lib/track";
 import { ORDER_REQUEST_EVENT } from "@/components/WhatsAppLink";
 import type { Area, Service } from "@/types/db";
 // The sheet is only needed after the customer taps the order button.
@@ -134,6 +135,7 @@ export default function SendOrder({ service, placeId, itemsTotal, build, draft, 
     // A fresh id and ref for this order; the ref is already in the message the customer reviews.
     pendingRef.current = newPendingOrder();
     sendingRef.current = false;
+    track("order_started", { service });
     setSaved(loadDetails());
     setSheet(true);
   }
@@ -218,6 +220,7 @@ export default function SendOrder({ service, placeId, itemsTotal, build, draft, 
       device: deviceKind(),
       website: "",
     });
+    track("order_submitted", { service, items: order?.items.length ?? 0 });
     openWhatsApp(url);
     setSentUrl(url);
     setSentRef(pending.ref);

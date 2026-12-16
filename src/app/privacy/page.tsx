@@ -6,7 +6,7 @@ import { pageMeta } from "@/lib/seo";
 export const metadata: Metadata = pageMeta({
   title: "Privacy: what this website stores",
   path: "/privacy",
-  description: "In plain words: Chitto Mitho's website does not store your name, phone number or location. Orders go through your own WhatsApp message."
+  description: "In plain words: the order you send on WhatsApp is saved so the team can deliver it, visits are counted anonymously, and nothing else is kept."
 });
 
 const COUNT = 8;
