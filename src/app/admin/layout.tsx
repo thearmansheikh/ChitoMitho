@@ -31,7 +31,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
         </p>
       )}
       {user && (
-        <nav aria-label="Admin" className="-mx-4 flex items-center gap-1 overflow-x-auto border-b border-slate-200 px-4 pb-2">
+        <nav aria-label="Admin" className="no-scrollbar -mx-4 flex items-center gap-1 overflow-x-auto border-b border-slate-200 px-4 pb-2">
           {NAV.map(([href, label]) => (
             <Link key={href} href={href} className="whitespace-nowrap rounded-lg px-3 py-2 text-sm font-semibold text-brand-blue hover:bg-slate-100">
               {label}
