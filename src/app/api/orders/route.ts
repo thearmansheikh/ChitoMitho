@@ -1,7 +1,8 @@
-import { NextResponse } from "next/server";
+import { NextResponse, after } from "next/server";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { orderSchema, priceAndSnapshot, subtotalOf, type MenuPriceRow } from "@/lib/orderValidation";
 import { normalizeNepalPhone } from "@/lib/phone";
+import { notifyNewOrder } from "@/lib/notify";
 
 export const dynamic = "force-dynamic";
 
@@ -123,10 +124,24 @@ export async function POST(req: Request) {
   };
 
   // Upsert on the browser-made id: a retry after a timeout finds its own row and changes nothing.
-  const { error } = await sb.from("orders").upsert(row, { onConflict: "id", ignoreDuplicates: true });
+  // Asking for the saved row back says whether this really was the insert (a retry returns nothing),
+  // so the partners are alerted once per order, not once per attempt.
+  const { data: saved, error } = await sb.from("orders").upsert(row, { onConflict: "id", ignoreDuplicates: true }).select("id");
   if (error) {
     console.error("orders: insert failed:", error.code, error.message);
     return fail(500, "save_failed");
+  }
+
+  // Alerts go out after the answer has been sent, so the customer never waits on Telegram.
+  // notifyNewOrder never throws: a broken messenger cannot touch the order.
+  if (Array.isArray(saved) && saved.length > 0) {
+    after(() =>
+      notifyNewOrder({
+        id: row.id, ref: row.ref, order_type: row.order_type, customer_name: row.customer_name,
+        customer_phone: row.customer_phone, area: row.area, address: row.address, notes: row.notes,
+        items, items_subtotal: row.items_subtotal,
+      }),
+    );
   }
 
   return NextResponse.json({ ok: true, ref: input.ref }, { headers: { "Cache-Control": "no-store" } });

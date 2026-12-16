@@ -37,6 +37,21 @@ Why the service role key is here: an order holds the customer's name, phone and 
 insert one directly. The server route takes the order, checks it, and writes it with that key, which never leaves the
 server. Without it the site still works and WhatsApp still opens — orders and visits are simply not saved.
 
+## Order alerts (Telegram, and email if you want it)
+
+Every order saved through `/api/orders` sends one message to a Telegram group, after the customer's answer has
+gone out. The alert has the reference, area, type, name and phone, the items, the subtotal and a link to
+`/admin/orders/<id>`. A Telegram outage never affects an order: the send is caught and logged.
+
+1. **Make the bot.** In Telegram, message **@BotFather**, send `/newbot`, pick a name, and copy the token it gives you.
+   Put it in `TELEGRAM_BOT_TOKEN`.
+2. **Make the group and get its id.** Create a group with both partners, add the bot to it, send any message in the
+   group, then open `https://api.telegram.org/bot<TOKEN>/getUpdates` in a browser and find `"chat":{"id":-100…`.
+   That number (with its minus sign) is `TELEGRAM_CHAT_ID`.
+3. **Email (optional).** Create a [Resend](https://resend.com) API key, set `RESEND_API_KEY`, put the partners'
+   addresses in `ALERT_EMAILS` (comma separated), and `ALERT_FROM` to a sender Resend allows for the account.
+4. Put the values in **Vercel > Project > Settings > Environment Variables** (all server only — no `NEXT_PUBLIC_`) and redeploy.
+
 ## Supabase setup
 
 1. Create a project at [supabase.com](https://supabase.com).
