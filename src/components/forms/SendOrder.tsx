@@ -8,10 +8,12 @@ import type { SheetExtra } from "./DetailsSheet";
 import { formatNPR, isOpenNow } from "@/lib/format";
 import { openStatus } from "@/lib/openStatus";
 import { fixedChargeOf } from "@/lib/areaCharges";
-import { loadDetails, saveDetails, type Details } from "@/lib/details";
+import { loadDetails, normalizePhone, saveDetails, type Details } from "@/lib/details";
 import { pick } from "@/lib/names";
 import { buildWhatsAppUrl, type Customer, type Lang } from "@/lib/whatsapp";
 import { openWhatsApp } from "@/lib/openWhatsApp";
+import { deviceKind, newPendingOrder, saveOrder, type SaveOrderItem } from "@/lib/orderSave";
+import { visitorId } from "@/lib/visitor";
 import { ORDER_REQUEST_EVENT } from "@/components/WhatsAppLink";
 import type { Area, Service } from "@/types/db";
 // The sheet is only needed after the customer taps the order button.
@@ -32,6 +34,14 @@ export interface OrderConfig {
 }
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+/** What this order is, for the record saved in the database. */
+export interface OrderDraft {
+  /** The priced lines. Parcel and "anything" have none: their detail goes in notes. */
+  items: SaveOrderItem[];
+  /** Anything the form itself needs to tell the team, saved with the customer's own note. */
+  notes?: string;
+}
 
 /**
  * Count the order (never the customer). Fire and forget: it is never awaited, so WhatsApp opens inside the tap.
@@ -58,11 +68,13 @@ function logOrderClick(row: { service: Service; place_id: string | null; items_t
   }
 }
 
-export default function SendOrder({ service, placeId, itemsTotal, build, validate, config, areas, onDone, onSent, label, allowSchedule = true, openOnRequest = false, whenTitle }: {
+export default function SendOrder({ service, placeId, itemsTotal, build, draft, validate, config, areas, onDone, onSent, label, allowSchedule = true, openOnRequest = false, whenTitle }: {
   service: Service;
   placeId: string | null;
   itemsTotal: number | null;
   build: (customer: Customer, lang: Lang) => string;
+  /** The lines and extra notes saved with the order, alongside the WhatsApp message. */
+  draft?: (customer: Customer, lang: Lang) => OrderDraft;
   /** Return an error message if the form is incomplete; shown instead of opening the sheet.
    *  Return "" to block without a message here (the form shows its own, next to the fields). */
   validate?: () => string | null;
@@ -90,7 +102,12 @@ export default function SendOrder({ service, placeId, itemsTotal, build, validat
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [sentUrl, setSentUrl] = useState<string | null>(null);
+  const [sentRef, setSentRef] = useState<string | null>(null);
   const [open, setOpen] = useState(() => isOpenNow(config.openTime, config.closeTime));
+  /** The id and ref of the order being filled in. One per attempt, so a double tap saves one row. */
+  const pendingRef = useRef<{ id: string; ref: string } | null>(null);
+  /** Set on the first tap of the send button, so a second tap cannot send the same order twice. */
+  const sendingRef = useRef(false);
 
   useEffect(() => {
     const tick = () => setOpen(isOpenNow(config.openTime, config.closeTime));
@@ -114,6 +131,9 @@ export default function SendOrder({ service, placeId, itemsTotal, build, validat
       if (v) setError(v);
       return;
     }
+    // A fresh id and ref for this order; the ref is already in the message the customer reviews.
+    pendingRef.current = newPendingOrder();
+    sendingRef.current = false;
     setSaved(loadDetails());
     setSheet(true);
   }
@@ -146,11 +166,13 @@ export default function SendOrder({ service, placeId, itemsTotal, build, validat
       return a && amount !== null ? { area: pick(a.name, a.name_ne, locale), amount } : null;
     };
     const areaText = area ? (areaName.startsWith(groupName) ? areaName : `${groupName} – ${areaName}`) : d.areaOther;
-    const text = build(
-      { scheduled: allowSchedule, deliveryFrom: config.deliveryFrom ?? null, deliveryFixed: fixedFor(area), name: d.name, phone: d.phone, phone2: d.phone2, area: areaText, tole: d.tole, house: d.house, landmark: d.landmark, location: extra.location, deliverAt: extra.deliverAt, payment: d.payment, note },
-      locale,
-    );
-    return { text, area };
+    const customer: Customer = {
+      ref: pendingRef.current?.ref, scheduled: allowSchedule, deliveryFrom: config.deliveryFrom ?? null, deliveryFixed: fixedFor(area),
+      name: d.name, phone: d.phone, phone2: d.phone2, area: areaText, tole: d.tole, house: d.house, landmark: d.landmark,
+      location: extra.location, deliverAt: extra.deliverAt, payment: d.payment, note,
+    };
+    const text = build(customer, locale);
+    return { text, area, customer };
   }
 
   /** Runs inside the customer's tap. Nothing here waits, so the phone allows WhatsApp to open. */
@@ -163,16 +185,42 @@ export default function SendOrder({ service, placeId, itemsTotal, build, validat
       setOpen(nowOpen);
       return;
     }
+    // A second tap while the first is still being handled is the same order, not a new one.
+    if (sendingRef.current) return;
+    sendingRef.current = true;
     saveDetails(d);
 
-    const { text, area } = makeText(d, note, extra);
+    const pending = pendingRef.current ?? (pendingRef.current = newPendingOrder());
+    const { text, area, customer } = makeText(d, note, extra);
     const url = buildWhatsAppUrl(config.whatsapp, text);
 
-    // Both happen inside the tap and neither waits for anything: the count is started (it carries on in the
-    // background even if the phone switches to WhatsApp), then WhatsApp opens.
+    // All of this happens inside the tap and none of it waits for anything: the order is saved (it
+    // carries on in the background even if the phone switches to WhatsApp), counted, then WhatsApp
+    // opens. If the save fails, WhatsApp still opens — an order is never lost to a server.
+    const order = draft?.(customer, locale);
     logOrderClick({ service, place_id: placeId, items_total_npr: itemsTotal, area_id: area?.id ?? null });
+    saveOrder({
+      id: pending.id,
+      ref: pending.ref,
+      order_type: service,
+      customer_name: customer.name,
+      customer_phone: "+977" + normalizePhone(customer.phone),
+      area: customer.area,
+      area_id: area?.id ?? null,
+      area_group: area?.area_group ?? null,
+      address: [customer.tole, customer.house, customer.landmark].filter(Boolean).join(", ").slice(0, 300),
+      notes: [customer.note.trim(), order?.notes?.trim()].filter(Boolean).join("\n").slice(0, 500),
+      payment: customer.payment,
+      items: order?.items ?? [],
+      language: locale,
+      visitor_id: visitorId(),
+      referrer: typeof document !== "undefined" && document.referrer ? document.referrer.slice(0, 300) : null,
+      device: deviceKind(),
+      website: "",
+    });
     openWhatsApp(url);
     setSentUrl(url);
+    setSentRef(pending.ref);
     setSheet(false);
     setBusy(false);
     onSent?.();
@@ -185,6 +233,12 @@ export default function SendOrder({ service, placeId, itemsTotal, build, validat
           <p className="text-6xl" aria-hidden>✅</p>
           <h2 id="sent-title" className="text-2xl font-extrabold text-brand-blue">{t("sentTitle")}</h2>
           <p className="text-slate-700">{t("sentBody")}</p>
+          {sentRef && (
+            <div className="rounded-2xl bg-blue-50 p-4 ring-1 ring-blue-100">
+              <p className="text-lg font-extrabold text-brand-blue">{t("sentRef", { ref: sentRef })}</p>
+              <p className="mt-1 text-sm text-slate-600">{t("sentRefHelp")}</p>
+            </div>
+          )}
           <div className="rounded-2xl bg-slate-50 p-4 text-left">
             <p className="mb-2 font-bold">{t("nextTitle")}</p>
             <ol className="space-y-2 text-sm text-slate-700">
@@ -202,7 +256,7 @@ export default function SendOrder({ service, placeId, itemsTotal, build, validat
             💬 {t("sentAgain")}
           </a>
           <button type="button" className="min-h-[52px] w-full rounded-xl border border-slate-300 font-bold"
-            onClick={() => { onDone?.(); router.push("/"); }}>
+            onClick={() => { sendingRef.current = false; pendingRef.current = null; onDone?.(); router.push("/"); }}>
             {t("sentDone")}
           </button>
         </div>

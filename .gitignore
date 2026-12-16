@@ -11,3 +11,4 @@ next-env.d.ts
 public/images/raw/*
 !public/images/raw/.gitkeep
 .next-*
+.unit-tmp

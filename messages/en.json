@@ -529,6 +529,8 @@
     },
     "sentTitle": "Your order is ready in WhatsApp",
     "sentBody": "Press send in WhatsApp. You can also share your live location there so the rider finds you easily.",
+    "sentRef": "Order ref: {ref}",
+    "sentRefHelp": "Keep this ref — quote it if you have any question about your order.",
     "sentAgain": "Open WhatsApp again",
     "sentDone": "Done",
     "privacyNote": "Your details stay on your phone and in your WhatsApp message.",
@@ -626,6 +628,7 @@
   "wa": {
     "header": "🛵 NEW ORDER – Chitto Mitho",
     "orderType": "Order type",
+    "ref": "Order ref",
     "from": "From",
     "itemsTotal": "Items total",
     "deliveryTbc": "(Delivery charge depends on the order and distance – to be confirmed)",

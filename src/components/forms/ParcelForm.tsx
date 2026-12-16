@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useTranslations } from "next-intl";
 import { PHONE_RE, normalizePhone } from "@/lib/details";
-import { parcelMessage, type ParcelOrder } from "@/lib/whatsapp";
+import { mapLink, parcelMessage, type ParcelOrder } from "@/lib/whatsapp";
 import type { Area } from "@/types/db";
 import PageHeader from "@/components/ui/PageHeader";
 import ServiceIcon from "@/components/ui/ServiceIcon";
@@ -106,6 +106,18 @@ export default function ParcelForm({ config, areas }: { config: OrderConfig; are
             receiverName: f.receiverName.trim(), receiverPhone: normalizePhone(f.receiverPhone),
           }, customer)
         }
+        draft={() => ({
+          items: [],
+          notes: [
+            `Pickup: ${f.pickup.trim()}`,
+            `Drop: ${f.drop.trim()}`,
+            `Item: ${f.item.trim()}`,
+            `Size: ${f.size}`,
+            `Receiver: ${f.receiverName.trim()} ${normalizePhone(f.receiverPhone)}`,
+            ...(pickupPin ? [`Pickup pin: ${mapLink(pickupPin)}`] : []),
+            ...(dropPin ? [`Drop pin: ${mapLink(dropPin)}`] : []),
+          ].join("\n"),
+        })}
       />
     </div>
   );

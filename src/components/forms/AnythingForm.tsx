@@ -78,6 +78,14 @@ export default function AnythingForm({ config, areas }: { config: OrderConfig; a
           return "";
         }}
         build={(customer, lang) => anythingMessage(lang, { need: f.need.trim(), buyFrom: f.buyFrom, budget: f.budget }, customer)}
+        draft={() => ({
+          items: [],
+          notes: [
+            `Need: ${f.need.trim()}`,
+            f.buyFrom.trim() ? `Buy from: ${f.buyFrom.trim()}` : "",
+            f.budget ? `Budget: Rs. ${f.budget}` : "",
+          ].filter(Boolean).join("\n"),
+        })}
       />
     </div>
   );

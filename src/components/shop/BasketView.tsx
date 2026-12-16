@@ -189,6 +189,24 @@ export default function BasketView({ config, areas, offers }: { config: OrderCon
             const promoOk = extras.promo && checkPromo(offers, extras.promo, total).ok;
             return basketMessage(lang, { lines, extras: { ...extras, promo: promoOk ? extras.promo : "" }, total, customer });
           }}
+          draft={() => {
+            // The saved order holds the lines at the price the customer saw. The server checks those
+            // prices against the live menu and keeps its own where they differ.
+            const gift = extras.gift;
+            const giftNote = giftInBasket && Object.values(gift).some(Boolean)
+              ? `Gift: ${[gift.recipientName, gift.recipientPhone].filter(Boolean).join(" ")}` +
+                `${gift.message ? ` — “${gift.message}”` : ""}${gift.date || gift.time ? ` (${[gift.date, gift.time].filter(Boolean).join(" ")})` : ""}`
+              : "";
+            return {
+              items: lines.map((l) => ({
+                id: l.itemId, name: l.name, ...(l.nameNe ? { name_ne: l.nameNe } : {}),
+                qty: l.qty, unit_price: l.price, shop: l.placeName,
+                ...(l.options?.length ? { options: l.options.map((o) => o.choice) } : {}),
+                ...(l.note.trim() ? { note: l.note.trim() } : {}),
+              })),
+              notes: [extras.shoppingList.trim() ? `Shopping list: ${extras.shoppingList.trim()}` : "", giftNote].filter(Boolean).join("\n"),
+            };
+          }}
         />
         <ul className="space-y-1.5 rounded-xl bg-emerald-50 p-3 text-sm text-emerald-900 ring-1 ring-emerald-200">
           <li className="flex gap-2"><span aria-hidden>💵</span><span>{t("payNote")}</span></li>

@@ -20,7 +20,7 @@ export function openWhatsApp(url: string): "new-tab" | "same-tab" {
   return "same-tab";
 }
 
-function isTouchDevice(): boolean {
+export function isTouchDevice(): boolean {
   const ua = navigator.userAgent;
   // iPadOS 13+ says it is a Mac, so also look for a touch screen.
   return /Android|iPhone|iPad|iPod/i.test(ua) || (/Macintosh/i.test(ua) && navigator.maxTouchPoints > 1);

@@ -29,9 +29,13 @@ Set these in `.env.local` while developing, and in **Vercel > Project > Settings
 | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Same page, "anon public" key | Public, safe in the browser because Row Level Security protects the data |
 | `NEXT_PUBLIC_SITE_URL` | The website's own address, e.g. `https://yourdomain.com` | Used for the sitemap, canonical links, Open Graph previews, structured data and the redirects below. If you leave it empty the site uses its free Vercel address, so links never point at a domain you do not own |
 | `LEGACY_HOSTS` | Optional. Comma separated old addresses, e.g. `old-domain.com` | Each one redirects to `NEXT_PUBLIC_SITE_URL` |
+| `SUPABASE_SERVICE_ROLE_KEY` | Supabase > Project Settings > API, the `service_role` secret | **Server only — never write `NEXT_PUBLIC_` in front of it and never use it in a component.** It is read in two places: the server route that saves an order (`/api/orders`) and the one that counts a visit (`/api/track`). The browser never receives it; the public cannot write to the `orders` table without it |
 
-Never put the `service_role` key in this project. It is not needed. `NEXT_PUBLIC_*` values are baked in when
-the site is built, so after changing one in Vercel, **redeploy**.
+`NEXT_PUBLIC_*` values are baked in when the site is built, so after changing one in Vercel, **redeploy**.
+
+Why the service role key is here: an order holds the customer's name, phone and address, so the public must not be able to
+insert one directly. The server route takes the order, checks it, and writes it with that key, which never leaves the
+server. Without it the site still works and WhatsApp still opens — orders and visits are simply not saved.
 
 ## Supabase setup
 
@@ -43,7 +47,7 @@ the site is built, so after changing one in Vercel, **redeploy**.
 4. Put the three environment variables above in `.env.local`.
 
 What the schema sets up: tables for places, categories, items, areas, toles, settings (one row), closures,
-offers, `order_clicks` and `admins`; Row Level Security (the public can read the menu and areas, and can only
+offers, `order_clicks`, `orders`, `site_events` and `admins`; Row Level Security (the public can read the menu and areas, and can only
 *insert* into `order_clicks`; admins can do everything); and the storage bucket for logos, covers and item
 photos (only admins can upload; pictures are shrunk to about 800 px WebP in the browser first).
 

@@ -10,6 +10,8 @@ const L = { en: en.wa, ne: ne.wa } as const;
 
 /** Customer data as it appears in the message (area already turned into text). */
 export interface Customer {
+  /** The reference saved with the order, e.g. CM-2412-0731. Written near the top so the team sees it at once. */
+  ref?: string;
   name: string;
   phone: string;
   area: string;
@@ -109,6 +111,7 @@ function buildBasketMessage(
   const out: string[] = [
     t.header,
     `${t.orderType}: ${types.map((x) => t.services[x]).join(" + ")}`,
+    ...(o.customer.ref ? [`${t.ref}: ${o.customer.ref}`] : []),
   ];
 
   const places = [...new Set(o.lines.map((l) => l.placeId))];
@@ -151,6 +154,7 @@ export function parcelMessage(lang: Lang, p: ParcelOrder, customer: Customer): s
   return [
     t.header,
     `${t.orderType}: ${t.services.parcel}`,
+    ...(customer.ref ? [`${t.ref}: ${customer.ref}`] : []),
     "",
     `${t.pickup}: ${p.pickup}`,
     ...(p.pickupPin ? [`📍 ${t.pickupMap}: ${mapLink(p.pickupPin)}`] : []),
@@ -171,6 +175,7 @@ export function anythingMessage(lang: Lang, a: AnythingOrder, customer: Customer
   return [
     t.header,
     `${t.orderType}: ${t.services.anything}`,
+    ...(customer.ref ? [`${t.ref}: ${customer.ref}`] : []),
     "",
     `${t.need}: ${a.need}`,
     ...(a.buyFrom.trim() ? [`${t.buyFrom}: ${a.buyFrom.trim()}`] : []),
