@@ -6,9 +6,6 @@ export const dynamic = "force-dynamic";
 
 /** A track call is a few hundred bytes; anything bigger is not the website. */
 const MAX_BODY = 4_000;
-/** Events from one address in the window. A busy visitor still sends far fewer. */
-const RATE_LIMIT = 300;
-const RATE_WINDOW_MS = 5 * 60_000;
 
 export const EVENT_NAMES = [
   "page_view", "category_opened", "item_added_to_basket", "basket_opened",
@@ -30,18 +27,24 @@ const schema = z.object({
   props: z.record(z.string(), z.union([z.string().max(120), z.number(), z.boolean()])).nullish(),
 });
 
-function serviceClient(): SupabaseClient | null {
+/**
+ * Public key, server-side: the row is written by the track_event database function
+ * (supabase/migrations/0022_public_write_functions.sql), which validates and rate-limits.
+ */
+function publicClient(): SupabaseClient | null {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
   if (!url || !key) return null;
   return createClient(url, key, { auth: { persistSession: false, autoRefreshToken: false } });
 }
 
+/** Vercel passes the caller's address in x-forwarded-for; the first entry is the client. */
 function clientIp(req: Request): string {
   const fwd = (req.headers.get("x-forwarded-for") ?? "").split(",")[0]?.trim();
   return fwd || (req.headers.get("x-real-ip") ?? "").trim();
 }
 
+/** Only a hash is kept (the same one the database function expects), so no address is stored. */
 async function hashIp(ip: string): Promise<string | null> {
   try {
     const data = new TextEncoder().encode("chitto-mitho:" + ip);
@@ -81,34 +84,35 @@ export async function POST(req: Request) {
   // Nothing inside the admin area is counted.
   if (e.path?.startsWith("/admin")) return quiet();
 
-  const sb = serviceClient();
+  const ip = clientIp(req);
+  const ipHash = ip ? await hashIp(ip) : null;
+
+  const sb = publicClient();
   if (!sb) {
-    console.error("track: SUPABASE_SERVICE_ROLE_KEY is not set — visits are not counted");
+    console.error("track: Supabase is not configured — visits are not counted");
     return quiet(503);
   }
 
-  const ip = clientIp(req);
-  const ipHash = ip ? await hashIp(ip) : null;
-  if (ipHash) {
-    const since = new Date(Date.now() - RATE_WINDOW_MS).toISOString();
-    const { count, error } = await sb.from("site_events").select("id", { count: "exact", head: true }).eq("ip_hash", ipHash).gte("created_at", since);
-    if (error) console.error("track: rate limit check failed:", error.message);
-    else if ((count ?? 0) >= RATE_LIMIT) return quiet(429);
-  }
-
-  const { error } = await sb.from("site_events").insert({
-    visitor_id: e.visitor_id,
-    session_id: e.session_id ?? null,
-    event: e.event,
-    path: e.path ?? null,
-    language: e.language ?? null,
-    device: e.device ?? null,
-    referrer: e.referrer || null,
-    utm_source: e.utm_source ?? null,
-    props: e.props ?? {},
-    ip_hash: ipHash,
+  const { data, error } = await sb.rpc("track_event", {
+    p: {
+      visitor_id: e.visitor_id,
+      session_id: e.session_id ?? null,
+      event: e.event,
+      path: e.path ?? null,
+      language: e.language ?? null,
+      device: e.device ?? null,
+      referrer: e.referrer || null,
+      utm_source: e.utm_source ?? null,
+      props: e.props ?? {},
+      ip_hash: ipHash,
+    },
   });
-  // Telemetry is never worth an error page: a failed insert is logged and the visitor is told nothing.
-  if (error) console.error("track: insert failed:", error.code, error.message);
+  // Telemetry is never worth an error page: a failed write is logged and the visitor is told nothing.
+  if (error) {
+    console.error("track: track_event failed:", error.code, error.message);
+    return quiet();
+  }
+  const why = (data as { ok?: boolean; error?: string } | null)?.error;
+  if (why === "rate_limited") return quiet(429);
   return quiet();
 }

@@ -8,19 +8,18 @@ export const dynamic = "force-dynamic";
 
 /** Bodies above this are refused before parsing. A basket of 50 items is nowhere near it. */
 const MAX_BODY = 20_000;
-/** Orders from one address in the window; more than this looks like a script, not a family. */
-const RATE_LIMIT = 10;
-const RATE_WINDOW_MS = 10 * 60_000;
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 /**
- * The server's own client for this one job. The service role key bypasses RLS so the public
- * never gets insert rights on the orders table; it is never read outside this route.
+ * The public Supabase key the site already ships with, used server-side. Writing an order goes
+ * through the place_order database function (supabase/migrations/0022_public_write_functions.sql),
+ * which checks every field, rate-limits by a hash of the caller's IP and writes the row — the
+ * public cannot insert into the orders table directly (RLS refuses it), and no service key is kept.
  */
-function serviceClient(): SupabaseClient | null {
+function publicClient(): SupabaseClient | null {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
   if (!url || !key) return null;
   return createClient(url, key, { auth: { persistSession: false, autoRefreshToken: false } });
 }
@@ -31,7 +30,7 @@ function clientIp(req: Request): string {
   return fwd || (req.headers.get("x-real-ip") ?? "").trim();
 }
 
-/** Only a hash is kept, so the rate limit never stores anyone's address. */
+/** Only a hash is kept (the same one the database function expects), so no address is stored. */
 async function hashIp(ip: string): Promise<string | null> {
   try {
     const data = new TextEncoder().encode("chitto-mitho:" + ip);
@@ -68,19 +67,10 @@ export async function POST(req: Request) {
   const phone = normalizeNepalPhone(input.customer_phone);
   if (!phone.ok) return fail(400, "invalid_phone");
 
-  const sb = serviceClient();
+  const sb = publicClient();
   if (!sb) {
-    console.error("orders: SUPABASE_SERVICE_ROLE_KEY is not set — cannot save orders");
+    console.error("orders: Supabase is not configured — cannot save orders");
     return fail(503, "unavailable");
-  }
-
-  const ip = clientIp(req);
-  const ipHash = ip ? await hashIp(ip) : null;
-  if (ipHash) {
-    const since = new Date(Date.now() - RATE_WINDOW_MS).toISOString();
-    const { count, error } = await sb.from("orders").select("id", { count: "exact", head: true }).eq("ip_hash", ipHash).gte("created_at", since);
-    if (error) console.error("orders: rate limit check failed:", error.message);
-    else if ((count ?? 0) >= RATE_LIMIT) return fail(429, "rate_limited");
   }
 
   // Cross-check prices against the live menu. Only real item ids are looked up (a basket may hold
@@ -101,6 +91,9 @@ export async function POST(req: Request) {
     if (!area) areaId = null;
   }
 
+  const ip = clientIp(req);
+  const ipHash = ip ? await hashIp(ip) : null;
+
   const row = {
     id: input.id,
     ref: input.ref,
@@ -116,25 +109,34 @@ export async function POST(req: Request) {
     items,
     items_subtotal: subtotalOf(items),
     language: input.language,
-    source: "website" as const,
+    source: "website",
     referrer: input.referrer || null,
     device: input.device ?? null,
     visitor_id: input.visitor_id ?? null,
     ip_hash: ipHash,
   };
 
-  // Upsert on the browser-made id: a retry after a timeout finds its own row and changes nothing.
-  // Asking for the saved row back says whether this really was the insert (a retry returns nothing),
-  // so the partners are alerted once per order, not once per attempt.
-  const { data: saved, error } = await sb.from("orders").upsert(row, { onConflict: "id", ignoreDuplicates: true }).select("id");
+  // The function upserts on the browser-made id: a retry after a timeout finds its own row and
+  // changes nothing, and it says whether this call really was the insert, so the partners are
+  // alerted once per order, not once per attempt.
+  const { data, error } = await sb.rpc("place_order", { p: row });
   if (error) {
-    console.error("orders: insert failed:", error.code, error.message);
+    console.error("orders: place_order failed:", error.code, error.message);
+    return fail(500, "save_failed");
+  }
+  const result = (data ?? {}) as { ok?: boolean; inserted?: boolean; error?: string };
+  if (!result.ok) {
+    const why = result.error ?? "save_failed";
+    if (why === "rate_limited") return fail(429, "rate_limited");
+    if (why === "duplicate_ref") return fail(409, "duplicate_ref");
+    if (why === "invalid") return fail(400, "invalid");
+    console.error("orders: place_order answered", why);
     return fail(500, "save_failed");
   }
 
   // Alerts go out after the answer has been sent, so the customer never waits on Telegram.
   // notifyNewOrder never throws: a broken messenger cannot touch the order.
-  if (Array.isArray(saved) && saved.length > 0) {
+  if (result.inserted) {
     after(() =>
       notifyNewOrder({
         id: row.id, ref: row.ref, order_type: row.order_type, customer_name: row.customer_name,

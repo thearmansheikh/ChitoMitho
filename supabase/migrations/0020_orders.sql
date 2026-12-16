@@ -2,8 +2,8 @@
 -- The customer's browser generates the id (uuid v4) and calls POST /api/orders before WhatsApp
 -- opens, so a retry is safe: the server upserts on id and a double tap makes one row, not two.
 --
--- Who may write: only the server route, with the service role key (it bypasses RLS).
--- There is deliberately NO insert policy for anon: the public cannot write to this table.
+-- Who may write: the server route, through the place_order function in 0022_public_write_functions.sql
+-- (security definer). There is deliberately NO insert policy for anon: the public cannot write to this table directly.
 -- Admins (the partners) can read, add manual orders and update status from /admin.
 
 create table public.orders (

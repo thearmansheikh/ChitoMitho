@@ -29,13 +29,14 @@ Set these in `.env.local` while developing, and in **Vercel > Project > Settings
 | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Same page, "anon public" key | Public, safe in the browser because Row Level Security protects the data |
 | `NEXT_PUBLIC_SITE_URL` | The website's own address, e.g. `https://yourdomain.com` | Used for the sitemap, canonical links, Open Graph previews, structured data and the redirects below. If you leave it empty the site uses its free Vercel address, so links never point at a domain you do not own |
 | `LEGACY_HOSTS` | Optional. Comma separated old addresses, e.g. `old-domain.com` | Each one redirects to `NEXT_PUBLIC_SITE_URL` |
-| `SUPABASE_SERVICE_ROLE_KEY` | Supabase > Project Settings > API, the `service_role` secret | **Server only — never write `NEXT_PUBLIC_` in front of it and never use it in a component.** It is read in two places: the server route that saves an order (`/api/orders`) and the one that counts a visit (`/api/track`). The browser never receives it; the public cannot write to the `orders` table without it |
+| `SUPABASE_SERVICE_ROLE_KEY` | Not needed | Orders and visits are saved by two database functions (`place_order`, `track_event`, migration `0022`) called with the public key, so no secret has to be stored anywhere |
 
 `NEXT_PUBLIC_*` values are baked in when the site is built, so after changing one in Vercel, **redeploy**.
 
-Why the service role key is here: an order holds the customer's name, phone and address, so the public must not be able to
-insert one directly. The server route takes the order, checks it, and writes it with that key, which never leaves the
-server. Without it the site still works and WhatsApp still opens — orders and visits are simply not saved.
+How orders are saved without a service key: the public cannot insert into `orders` or `site_events` directly (RLS refuses it).
+The server routes `/api/orders` and `/api/track` check the request, then call the `place_order` / `track_event` database
+functions with the public key. Each function checks every field again, rate-limits by a hash of the caller's IP, and
+writes only the columns it allows.
 
 ## Order alerts (Telegram, and email if you want it)
 

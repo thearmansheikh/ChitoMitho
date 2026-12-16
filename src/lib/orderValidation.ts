@@ -120,7 +120,7 @@ export function priceAndSnapshot(items: OrderItemInput[], menu: MenuPriceRow[]):
     const { unit_price, price_checked } = serverUnitPrice(i, byId.get(i.id));
     return {
       id: i.id, name: i.name, ...(i.name_ne ? { name_ne: i.name_ne } : {}),
-      qty: i.qty, unit_price, ...(i.shop ? { shop: i.shop } : {}),
+      qty: i.qty, unit_price: Math.round(unit_price * 100) / 100, ...(i.shop ? { shop: i.shop } : {}),
       ...(i.options?.length ? { options: i.options } : {}), ...(i.note ? { note: i.note } : {}),
       price_checked,
     };
