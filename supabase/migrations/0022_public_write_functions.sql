@@ -11,7 +11,7 @@ create or replace function public.place_order(p jsonb)
 returns jsonb
 language plpgsql
 security definer
-set search_path = public, pg_temp
+set search_path = public, extensions, pg_temp
 as $$
 declare
   v_ip text;
@@ -143,7 +143,7 @@ create or replace function public.track_event(p jsonb)
 returns jsonb
 language plpgsql
 security definer
-set search_path = public, pg_temp
+set search_path = public, extensions, pg_temp
 as $$
 declare
   v_ip text;
