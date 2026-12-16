@@ -1,147 +1,245 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import Link from "next/link";
 import { createClient } from "@/lib/supabase/client";
-import { NPT_OFFSET_MINUTES, formatNPR } from "@/lib/format";
-import { Card, Notice } from "@/components/admin/ui";
-import type { Area, OrderClick, Place } from "@/types/db";
+import { Card, Notice, btnGhost, inputCls } from "@/components/admin/ui";
+import OrderStatusBadge from "@/components/admin/OrderStatusBadge";
+import { formatNPR } from "@/lib/format";
+import { TYPE_LABEL, boundaries, itemCount, matchesSearch, nptDateTime, orderTotal, ordersCsv, timeAgo } from "@/lib/ordersAdmin";
+import type { Order } from "@/types/db";
 
-const MIN = 60_000;
+const TABS = [
+  { key: "today", label: "Today" },
+  { key: "new", label: "New" },
+  { key: "progress", label: "In progress" },
+  { key: "delivered", label: "Delivered" },
+  { key: "cancelled", label: "Cancelled" },
+  { key: "all", label: "All" },
+] as const;
+type Tab = (typeof TABS)[number]["key"];
 
-/** Start of the Nepal-time day/week/month containing `now`, as a UTC Date. */
-function boundaries(now = new Date()) {
-  const npt = new Date(now.getTime() + NPT_OFFSET_MINUTES * MIN); // fields read via getUTC*
-  const y = npt.getUTCFullYear(), m = npt.getUTCMonth(), d = npt.getUTCDate();
-  const toUtc = (ms: number) => new Date(ms - NPT_OFFSET_MINUTES * MIN);
-  const dayStart = Date.UTC(y, m, d);
-  const weekStart = dayStart - ((npt.getUTCDay() + 6) % 7) * 86_400_000; // Monday
-  const monthStart = Date.UTC(y, m, 1);
-  return { today: toUtc(dayStart), week: toUtc(weekStart), month: toUtc(monthStart) };
+/** The most recent orders are loaded; older ones are one CSV export away, not a scroll away. */
+const FETCH_LIMIT = 1000;
+
+/** A soft two-note chime for a new order, made in the browser so there is no sound file to load. */
+function chime() {
+  try {
+    const Ctx = window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+    if (!Ctx) return;
+    const ctx = new Ctx();
+    [880, 1175].forEach((hz, i) => {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.frequency.value = hz;
+      osc.type = "sine";
+      const t = ctx.currentTime + i * 0.16;
+      gain.gain.setValueAtTime(0, t);
+      gain.gain.linearRampToValueAtTime(0.08, t + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.28);
+      osc.connect(gain).connect(ctx.destination);
+      osc.start(t);
+      osc.stop(t + 0.3);
+    });
+    setTimeout(() => void ctx.close().catch(() => {}), 900);
+  } catch {
+    /* a blocked or missing audio device must not stop the order appearing */
+  }
 }
 
-type Range = "today" | "week" | "month";
-const LABEL: Record<Range, string> = { today: "Today", week: "This week", month: "This month" };
-
 export default function OrdersPage() {
-  const [clicks, setClicks] = useState<OrderClick[]>([]);
-  const [places, setPlaces] = useState<Place[]>([]);
-  const [areas, setAreas] = useState<Area[]>([]);
-  const [range, setRange] = useState<Range>("today");
+  const [orders, setOrders] = useState<Order[]>([]);
+  const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [tab, setTab] = useState<Tab>("today");
+  const [q, setQ] = useState("");
+  const [area, setArea] = useState("");
+  const [from, setFrom] = useState("");
+  const [to, setTo] = useState("");
+  const [arrived, setArrived] = useState(0);
+  const [sound, setSound] = useState(true);
+  const soundRef = useRef(true);
+  soundRef.current = sound;
   const b = useMemo(() => boundaries(), []);
 
+  const load = useCallback(async () => {
+    const sb = createClient();
+    const { data, error: err } = await sb.from("orders").select("*").order("created_at", { ascending: false }).limit(FETCH_LIMIT);
+    if (err) setError(err.message);
+    else {
+      setError(null);
+      setOrders((data as Order[]) ?? []);
+    }
+    setLoading(false);
+  }, []);
+
+  useEffect(() => {
+    void load();
+  }, [load]);
+
+  // Live: a new order appears at the top the moment it is saved; a change made on the other partner's
+  // phone (status, delivery charge) shows here without a refresh.
   useEffect(() => {
     const sb = createClient();
-    const since = new Date(Math.min(b.week.getTime(), b.month.getTime())).toISOString();
-    sb.from("order_clicks").select("*").gte("created_at", since).limit(10000).then(({ data, error }) => {
-      if (error) setError(error.message); else setClicks(data as OrderClick[]);
-    });
-    sb.from("places").select("*").then(({ data }) => setPlaces((data as Place[]) ?? []));
-    sb.from("areas").select("*").then(({ data }) => setAreas((data as Area[]) ?? []));
-  }, [b]);
-
-  const inRange = (r: Range) => clicks.filter((c) => new Date(c.created_at) >= b[r]);
-  const rows = inRange(range);
-
-  const count = (key: (c: OrderClick) => string) => {
-    const m = new Map<string, { n: number; total: number }>();
-    rows.forEach((c) => {
-      const k = key(c);
-      const cur = m.get(k) ?? { n: 0, total: 0 };
-      cur.n += 1; cur.total += Number(c.items_total_npr ?? 0);
-      m.set(k, cur);
-    });
-    return [...m.entries()].sort((a, z) => z[1].n - a[1].n);
-  };
-  const placeName = (id: string) => places.find((p) => p.id === id)?.name ?? "Unknown place";
-
-  // Orders per hour of the day in Nepal time.
-  const nptHour = (iso: string) => new Date(new Date(iso).getTime() + NPT_OFFSET_MINUTES * MIN).getUTCHours();
-  const byHour = Array.from({ length: 24 }, (_, h) => rows.filter((c) => nptHour(c.created_at) === h).length);
-  const maxHour = Math.max(1, ...byHour);
-  const hourLabel = (h: number) => (h === 0 ? "12am" : h < 12 ? h + "am" : h === 12 ? "12pm" : h - 12 + "pm");
-
-  const downloadCsv = () => {
-    const cell = (v: string | number | null) => {
-      let s = v === null ? "" : String(v);
-      if (/^[=+@-]/.test(s)) s = "'" + s; // stop spreadsheets running a cell as a formula
-      return /[",\r\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+    const channel = sb
+      .channel("admin-orders-live")
+      .on("postgres_changes", { event: "INSERT", schema: "public", table: "orders" }, (payload) => {
+        const row = payload.new as Order;
+        setOrders((prev) => (prev.some((o) => o.id === row.id) ? prev : [row, ...prev]));
+        setArrived((n) => n + 1);
+        if (soundRef.current) chime();
+      })
+      .on("postgres_changes", { event: "UPDATE", schema: "public", table: "orders" }, (payload) => {
+        const row = payload.new as Order;
+        setOrders((prev) => prev.map((o) => (o.id === row.id ? row : o)));
+      })
+      .subscribe();
+    return () => {
+      void sb.removeChannel(channel);
     };
-    const areaName = (id: string | null) => areas.find((a) => a.id === id)?.name ?? "";
-    const lines = [["Date (Nepal time)", "Time", "Service", "Place", "Items total (NPR)", "Area"].join(",")];
-    [...rows].sort((a, z) => a.created_at.localeCompare(z.created_at)).forEach((c) => {
-      const npt = new Date(new Date(c.created_at).getTime() + NPT_OFFSET_MINUTES * MIN).toISOString();
-      lines.push([npt.slice(0, 10), npt.slice(11, 16), c.service, c.place_id ? placeName(c.place_id) : "", c.items_total_npr ?? "", areaName(c.area_id)].map(cell).join(","));
+  }, []);
+
+  const areas = useMemo(() => [...new Set(orders.map((o) => o.area))].sort((a, z) => a.localeCompare(z)), [orders]);
+
+  const filtered = useMemo(() => {
+    const fromT = from ? new Date(`${from}T00:00:00+05:45`).getTime() : null;
+    const toT = to ? new Date(`${to}T23:59:59.999+05:45`).getTime() : null;
+    return orders.filter((o) => {
+      const t = new Date(o.created_at).getTime();
+      if (fromT !== null && t < fromT) return false;
+      if (toT !== null && t > toT) return false;
+      if (area && o.area !== area) return false;
+      if (!matchesSearch(o, q)) return false;
+      switch (tab) {
+        case "today": return t >= b.today.getTime();
+        case "new": return o.status === "new";
+        case "progress": return o.status === "confirmed" || o.status === "out_for_delivery";
+        case "delivered": return o.status === "delivered";
+        case "cancelled": return o.status === "cancelled";
+        default: return true;
+      }
     });
-    // The leading ﻿ lets Excel read the file as UTF-8.
-    const url = URL.createObjectURL(new Blob(["﻿" + lines.join("\r\n")], { type: "text/csv;charset=utf-8" }));
+  }, [orders, tab, q, area, from, to, b]);
+
+  const totalValue = filtered.reduce((n, o) => n + orderTotal(o), 0);
+
+  const exportCsv = () => {
+    const csv = ordersCsv(filtered);
+    // The leading BOM lets Excel read the file as UTF-8 (Nepali names stay intact).
+    const url = URL.createObjectURL(new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8" }));
     const a = document.createElement("a");
-    a.href = url; a.download = "orders-" + range + ".csv"; a.click();
+    const stamp = new Date().toISOString().slice(0, 10);
+    a.href = url;
+    a.download = `chitto-mitho-orders-${tab}-${stamp}.csv`;
+    a.click();
     URL.revokeObjectURL(url);
   };
 
-  const byService = count((c) => c.service);
-  const byPlace = count((c) => c.place_id ?? "").filter(([k]) => k);
+  const newCount = orders.filter((o) => o.status === "new").length;
 
   return (
-    <div className="space-y-4">
-      <h1 className="text-2xl font-extrabold text-brand-blue">Order count</h1>
-      <p className="text-sm text-slate-600">Counts WhatsApp orders sent from the website. Customer details are never stored.</p>
-      <Notice error={error} />
-
-      <div className="grid grid-cols-3 gap-2">
-        {(Object.keys(LABEL) as Range[]).map((r) => (
-          <button key={r} aria-pressed={range === r} onClick={() => setRange(r)}
-            className={`min-h-[64px] rounded-xl border p-2 text-center ${range === r ? "border-brand-blue bg-brand-blue text-white" : "border-slate-300"}`}>
-            <span className="block text-2xl font-extrabold">{inRange(r).length}</span>
-            <span className="block text-xs">{LABEL[r]}</span>
+    <div className="space-y-3">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h1 className="text-2xl font-extrabold text-brand-blue">Orders</h1>
+        <div className="flex gap-2">
+          <button type="button" onClick={() => setSound((s) => !s)} aria-pressed={sound} className={`${btnGhost} text-sm`}>
+            {sound ? "🔔 Sound on" : "🔕 Sound off"}
           </button>
-        ))}
+          <Link href="/admin/orders/new" className="inline-flex min-h-[44px] items-center rounded-lg bg-brand-blue px-4 text-sm font-semibold text-white">
+            + New order
+          </Link>
+        </div>
       </div>
 
-      <Card>
-        <h2 className="mb-2 font-bold">Busiest hours ({LABEL[range]})</h2>
-        {rows.length === 0 ? <p className="text-slate-500">No orders yet.</p> : (
-          <div role="img" aria-label={"Orders per hour: " + byHour.map((n, h) => hourLabel(h) + " " + n).filter((_, h) => byHour[h] > 0).join(", ")}>
-            <div className="flex h-28 items-end gap-0.5" aria-hidden>
-              {byHour.map((n, h) => (
-                <div key={h} className="flex h-full flex-1 flex-col justify-end" title={hourLabel(h) + ": " + n}>
-                  <div className={n === maxHour ? "rounded-t bg-brand-red" : "rounded-t bg-brand-blue"} style={{ height: (n / maxHour) * 100 + "%", minHeight: n ? 3 : 0 }} />
-                </div>
-              ))}
-            </div>
-            <div className="mt-1 flex justify-between text-[10px] text-slate-500" aria-hidden>
-              {[0, 6, 12, 18, 23].map((h) => <span key={h}>{hourLabel(h)}</span>)}
-            </div>
-            <p className="mt-2 text-sm text-slate-600">Busiest: <b>{hourLabel(byHour.indexOf(maxHour))}</b> ({maxHour} {maxHour === 1 ? "order" : "orders"})</p>
-          </div>
-        )}
-      </Card>
+      <Notice error={error} />
+      {arrived > 0 && (
+        <button type="button" onClick={() => setArrived(0)} className="flex w-full items-center justify-between rounded-lg bg-emerald-50 p-3 text-left text-sm font-semibold text-emerald-900 ring-1 ring-emerald-200">
+          <span>{arrived === 1 ? "1 new order just came in — it is at the top." : `${arrived} new orders just came in — they are at the top.`}</span>
+          <span aria-hidden className="ml-2 text-lg">×</span>
+        </button>
+      )}
 
-      <button type="button" onClick={downloadCsv} disabled={rows.length === 0}
-        className="min-h-[48px] w-full rounded-xl border border-brand-blue px-4 font-bold text-brand-blue disabled:opacity-50">
-        Download {LABEL[range].toLowerCase()} as CSV
-      </button>
+      <nav aria-label="Order filters" className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4">
+        {TABS.map((t) => (
+          <button
+            key={t.key} type="button" aria-pressed={tab === t.key} onClick={() => setTab(t.key)}
+            className={`min-h-[44px] flex-none rounded-full px-4 text-sm font-semibold ${tab === t.key ? "bg-brand-blue text-white" : "bg-slate-100 text-slate-700"}`}
+          >
+            {t.label}
+            {t.key === "new" && newCount > 0 ? ` (${newCount})` : ""}
+          </button>
+        ))}
+      </nav>
 
-      <Card>
-        <h2 className="mb-2 font-bold">By service ({LABEL[range]})</h2>
-        {byService.length === 0 && <p className="text-slate-500">No orders yet.</p>}
-        <ul className="divide-y">
-          {byService.map(([k, v]) => (
-            <li key={k} className="flex justify-between py-2"><span className="capitalize">{k}</span><span><b>{v.n}</b> · {formatNPR(v.total)}</span></li>
-          ))}
+      <div className="grid gap-2 sm:grid-cols-2">
+        <label className="block">
+          <span className="sr-only">Search orders</span>
+          <input className={inputCls} type="search" placeholder="Search ref, name or phone" value={q} onChange={(e) => setQ(e.target.value)} />
+        </label>
+        <label className="block">
+          <span className="sr-only">Area</span>
+          <select className={inputCls} value={area} onChange={(e) => setArea(e.target.value)}>
+            <option value="">All areas</option>
+            {areas.map((a) => <option key={a} value={a}>{a}</option>)}
+          </select>
+        </label>
+      </div>
+      <div className="grid grid-cols-2 gap-2">
+        <label className="block">
+          <span className="text-xs font-semibold text-slate-600">From</span>
+          <input className={inputCls} type="date" value={from} onChange={(e) => setFrom(e.target.value)} />
+        </label>
+        <label className="block">
+          <span className="text-xs font-semibold text-slate-600">To</span>
+          <input className={inputCls} type="date" value={to} onChange={(e) => setTo(e.target.value)} />
+        </label>
+      </div>
+
+      <div className="flex flex-wrap items-center justify-between gap-2 text-sm text-slate-600">
+        <p>
+          <b className="text-ink">{filtered.length}</b> {filtered.length === 1 ? "order" : "orders"} · <b className="text-ink">{formatNPR(totalValue)}</b>
+        </p>
+        <button type="button" onClick={exportCsv} disabled={filtered.length === 0} className={`${btnGhost} text-sm`}>
+          Export CSV
+        </button>
+      </div>
+
+      {loading ? (
+        <ul aria-hidden className="space-y-2">
+          {[0, 1, 2, 3].map((i) => <li key={i} className="h-[92px] animate-pulse rounded-xl bg-slate-100" />)}
         </ul>
-      </Card>
-
-      <Card>
-        <h2 className="mb-2 font-bold">By place ({LABEL[range]})</h2>
-        {byPlace.length === 0 && <p className="text-slate-500">No orders yet.</p>}
-        <ul className="divide-y">
-          {byPlace.map(([k, v]) => (
-            <li key={k} className="flex justify-between py-2"><span>{placeName(k)}</span><span><b>{v.n}</b> · {formatNPR(v.total)}</span></li>
-          ))}
+      ) : filtered.length === 0 ? (
+        <Card>
+          <p className="text-slate-600">
+            {orders.length === 0 ? "No orders saved yet. When a customer sends an order on WhatsApp it appears here." : "No orders match these filters."}
+          </p>
+        </Card>
+      ) : (
+        <ul className="space-y-2">
+          {filtered.map((o) => {
+            const when = nptDateTime(o.created_at);
+            return (
+              <li key={o.id}>
+                <Link href={`/admin/orders/${o.id}`} className="block rounded-xl border border-slate-200 bg-white p-3 shadow-sm transition hover:border-brand-blue active:scale-[0.99]">
+                  <div className="flex items-start justify-between gap-2">
+                    <span className="font-bold text-brand-blue">{o.ref}</span>
+                    <OrderStatusBadge status={o.status} />
+                  </div>
+                  <p className="mt-1 font-semibold">
+                    {o.customer_name} <span className="font-normal text-slate-500">· {o.area}</span>
+                  </p>
+                  <p className="text-sm text-slate-600">
+                    {TYPE_LABEL[o.order_type] ?? o.order_type} · {itemCount(o)} {itemCount(o) === 1 ? "item" : "items"} · {formatNPR(orderTotal(o))}
+                  </p>
+                  <p className="text-xs text-slate-500">
+                    {timeAgo(o.created_at)} · {when.time} {o.source === "manual" ? "· added by hand" : ""}
+                  </p>
+                </Link>
+              </li>
+            );
+          })}
         </ul>
-      </Card>
+      )}
     </div>
   );
 }

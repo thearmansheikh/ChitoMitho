@@ -135,3 +135,62 @@ export interface OrderClick {
   area_id: string | null;
   created_at: string;
 }
+
+export type OrderType = "food" | "grocery" | "liquor" | "gifts" | "parcel" | "anything";
+export type OrderStatus = "new" | "confirmed" | "out_for_delivery" | "delivered" | "cancelled";
+
+/** One line of a saved order, exactly as the customer ordered it (prices checked on the server where possible). */
+export interface OrderItem {
+  id: string;
+  name: string;
+  name_ne?: string;
+  qty: number;
+  unit_price: number;
+  shop?: string;
+  options?: string[];
+  note?: string;
+  /** True when unit_price was checked against the live menu when the order was saved. */
+  price_checked?: boolean;
+}
+
+/** One row of public.orders — see supabase/migrations/0020_orders.sql. */
+export interface Order {
+  id: string;
+  ref: string;
+  created_at: string;
+  order_type: OrderType;
+  status: OrderStatus;
+  customer_name: string;
+  customer_phone: string;
+  area: string;
+  area_id: string | null;
+  area_group: string | null;
+  address: string | null;
+  notes: string | null;
+  payment: "cod" | "qr" | null;
+  items: OrderItem[];
+  items_subtotal: number;
+  delivery_charge: number | null;
+  language: string;
+  source: "website" | "manual";
+  referrer: string | null;
+  device: string | null;
+  visitor_id: string | null;
+  internal_note: string | null;
+  updated_at: string;
+}
+
+/** A visit event — see supabase/migrations/0021_site_events.sql. */
+export interface SiteEvent {
+  id: number;
+  created_at: string;
+  visitor_id: string;
+  session_id: string | null;
+  event: string;
+  path: string | null;
+  language: string | null;
+  device: string | null;
+  referrer: string | null;
+  utm_source: string | null;
+  props: Record<string, unknown> | null;
+}
