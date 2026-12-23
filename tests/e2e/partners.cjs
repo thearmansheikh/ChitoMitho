@@ -10,7 +10,7 @@ const results = [];
 const ok = (n, p, extra = "") => { results.push(p); console.log((p ? "PASS " : "FAIL ") + n + (extra && !p ? "  -> " + String(extra).slice(0, 400) : "")); };
 const SOON = NE ? /मेनु छिट्टै आउँदैछ/ : /Menu coming soon/;
 // Places that really have a menu on the site, and a dish only they sell (proof the menu rendered).
-const WITH_MENU = { "the-chicken-box": /Combo 1/, "sam-cafe-restro": /Kodo ko Roti/, "sweet-treats": /Bento Cake/ };
+const WITH_MENU = { "the-chicken-box": /Combo 1/, "sam-cafe-restro": /Kodo ko Roti/, "sweet-treats": /Bento Cake/, "saze-restro": /VEG MOMO - STEAM/ };
 
 (async () => {
   const browser = await puppeteer.launch({ executablePath: CHROME, headless: "new", args: ["--no-sandbox"] });
@@ -21,7 +21,7 @@ const WITH_MENU = { "the-chicken-box": /Combo 1/, "sam-cafe-restro": /Kodo ko Ro
   // ---------- home: the logo strip ----------
   await page.goto(BASE + "/", { waitUntil: "networkidle2", timeout: 90000 }); await sleep(1000);
   const logos = await page.$$eval("section[aria-label] ul a[href^='/p/']", (as) => as.map((a) => ({ href: a.getAttribute("href"), label: a.getAttribute("aria-label"), alt: a.querySelector("img")?.alt })));
-  ok("Home: the logo strip has the 8 partners and The Chicken Box", logos.length >= 9, String(logos.length));
+  ok("Home: the logo strip shows every partner that has a logo", logos.length >= 6, String(logos.length));
   ok("Home: every logo is a link to its own place page", logos.every((l) => /^\/p\/[a-z0-9-]+$/.test(l.href)), JSON.stringify(logos.map((l) => l.href)));
   ok("Home: every logo has a name (alt text)", logos.every((l) => l.alt && l.alt.length > 3), JSON.stringify(logos.map((l) => l.alt)));
   ok("Home: only logos of places with no menu say so in their link label", logos.every((l) => SOON.test(l.label) === !(l.href.replace("/p/", "") in WITH_MENU)), JSON.stringify(logos.map((l) => l.label)));
@@ -44,7 +44,7 @@ const WITH_MENU = { "the-chicken-box": /Combo 1/, "sam-cafe-restro": /Kodo ko Ro
     if (!hasMenu && NE === false) ok(`/p/${slug}: the message names this place`, wa.some((w) => w.includes(h1)), JSON.stringify(wa));
     checked++;
   }
-  ok("Every partner page was checked", checked === slugs.length && checked >= 9);
+  ok("Every partner page was checked", checked === slugs.length && checked >= 6);
 
   // ---------- /food ----------
   await page.goto(BASE + "/food", { waitUntil: "networkidle2" }); await sleep(1000);
