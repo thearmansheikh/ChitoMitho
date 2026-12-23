@@ -18,7 +18,7 @@ const head = (html) => ({
 });
 const get = async (p) => { const r = await fetch(BASE + p, { redirect: "manual" }); return { status: r.status, text: await r.text(), type: r.headers.get("content-type") || "" }; };
 
-const PUBLIC = ["/", "/food", "/groceries", "/gifts", "/parcel", "/anything", "/about", "/promise", "/partner", "/areas", "/help", "/privacy", "/terms", "/p/the-chicken-box", "/p/sam-cafe-restro", "/p/sweet-treats"];
+const PUBLIC = ["/", "/food", "/groceries", "/gifts", "/parcel", "/anything", "/about", "/promise", "/partner", "/areas", "/help", "/privacy", "/terms", "/p/the-chicken-box", "/p/sam-cafe-restro", "/p/sweet-treats", "/p/saze-restro"];
 
 (async () => {
   const seenTitles = new Map(), seenDescs = new Map();
@@ -92,7 +92,7 @@ const PUBLIC = ["/", "/food", "/groceries", "/gifts", "/parcel", "/anything", "/
   ok("sitemap.xml: lists every public page", PUBLIC.every((p) => paths.includes(p)), JSON.stringify(PUBLIC.filter((p) => !paths.includes(p))));
   ok("sitemap.xml: leaves out /basket and /admin", !paths.some((p) => p.startsWith("/basket") || p.startsWith("/admin")), JSON.stringify(paths));
   ok("sitemap.xml: leaves out liquor while it is switched off", !paths.some((p) => p === "/liquor" || p === "/p/drinks"), JSON.stringify(paths));
-  ok("sitemap.xml: leaves out places with no menu (their pages are noindex)", !paths.some((p) => /^\/p\/(anzees-cafe-bakery|the-cake-palace|tiffin-by-saze|swad-restro|youberry-restaurant|circle-cafe-bar)$/.test(p)), JSON.stringify(paths.filter((p) => p.startsWith("/p/"))));
+  ok("sitemap.xml: leaves out places with no menu (their pages are noindex)", !paths.some((p) => /^\/p\/(anzees-cafe-bakery|the-cake-palace|swad-restro|youberry-restaurant|circle-cafe-bar)$/.test(p)), JSON.stringify(paths.filter((p) => p.startsWith("/p/"))));
   ok("sitemap.xml: every address uses the same website address as the canonical links", urls.every((u) => !siteOrigin || new URL(u).origin === siteOrigin), `${siteOrigin} vs ${urls[0]}`);
 
   const failed = results.filter((x) => !x).length;
