@@ -87,7 +87,7 @@ function readCsv(p) {
   });
 }
 const slugOf = (s) => s.toLowerCase().replace(/[’']/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
-const PLACES = { "sam-cafe-restro": "documents/menu-import/sam-cafe-restro.csv", "sweet-treats": "documents/menu-import/sweet-treats-dharan.csv" };
+const PLACES = { "sam-cafe-restro": "documents/menu-import/sam-cafe-restro.csv", "sweet-treats": "documents/menu-import/sweet-treats-dharan.csv", "tiffin-by-saze": "documents/menu-import/tiffin-by-saze.csv" };
 
 async function search(term) {
   const url = `https://api.openverse.org/v1/images/?q=${encodeURIComponent(term)}&license=cc0&page_size=12&extension=jpg`;
@@ -165,7 +165,7 @@ async function grab(slug, place) {
 (async () => {
   const place = (process.argv.find((a) => a.startsWith("--place=")) || "").slice(8);
   const dish = (process.argv.find((a) => a.startsWith("--dish=")) || "").slice(7);
-  if (!PLACES[place]) { console.error("use --place=sam-cafe-restro or --place=sweet-treats"); process.exit(1); }
+  if (!PLACES[place]) { console.error("use --place=sam-cafe-restro, --place=sweet-treats or --place=tiffin-by-saze"); process.exit(1); }
 
   if (dish) { await grab(dish, place); return; }
 

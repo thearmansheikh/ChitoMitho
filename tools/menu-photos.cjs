@@ -21,6 +21,7 @@ const PHOTO_EXT = [".jpg", ".jpeg", ".png", ".webp", ".heic", ".heif"];
 const PLACES = [
   { slug: "sam-cafe-restro", name: "SAM Cafe & Restro", csv: "documents/menu-import/sam-cafe-restro.csv" },
   { slug: "sweet-treats", name: "Sweet Treats Dharan", csv: "documents/menu-import/sweet-treats-dharan.csv" },
+  { slug: "tiffin-by-saze", name: "Tiffin by Saze", csv: "documents/menu-import/tiffin-by-saze.csv" },
 ];
 
 /** "Pork Mo: Mo (Steam)" -> "pork-mo-mo-steam" */
@@ -45,14 +46,23 @@ const rawDir = (slug) => `public/images/raw/${slug}`;
 const outDir = (slug) => `public/images/menu/${slug}`;
 
 function shotlist() {
-  const rows = [["place", "category", "dish", "name the photo", "where to put it"]];
-  for (const p of PLACES) {
-    for (const r of readCsv(p.csv)) rows.push([p.name, r.category, r.name, slugOf(r.name), rawDir(p.slug)]);
-  }
-  const csv = rows.map((r) => r.map((c) => (/[",]/.test(c) ? `"${c.replace(/"/g, '""')}"` : c)).join(",")).join("\r\n") + "\r\n";
+  const header = ["place", "category", "dish", "name the photo", "where to put it"];
+  const rowsOf = (list) => {
+    const out = [header];
+    for (const p of list) for (const r of readCsv(p.csv)) out.push([p.name, r.category, r.name, slugOf(r.name), rawDir(p.slug)]);
+    return out;
+  };
+  const toCsv = (rows) => rows.map((r) => r.map((c) => (/[",]/.test(c) ? `"${c.replace(/"/g, '""')}"` : c)).join(",")).join("\r\n") + "\r\n";
   fs.mkdirSync("documents", { recursive: true });
-  fs.writeFileSync("documents/menu-photo-shotlist.csv", csv);
-  console.log(`shot list: documents/menu-photo-shotlist.csv (${rows.length - 1} dishes)`);
+  const all = rowsOf(PLACES);
+  fs.writeFileSync("documents/menu-photo-shotlist.csv", toCsv(all));
+  console.log(`shot list: documents/menu-photo-shotlist.csv (${all.length - 1} dishes)`);
+  // One file per place too, so a single restaurant's list can be printed or sent on its own.
+  for (const p of PLACES) {
+    const one = rowsOf([p]);
+    fs.writeFileSync(`documents/menu-photo-shotlist-${p.slug}.csv`, toCsv(one));
+    console.log(`  ${p.name}: documents/menu-photo-shotlist-${p.slug}.csv (${one.length - 1} dishes)`);
+  }
   const have = PLACES.map((p) => `${p.name}: ${fs.existsSync(rawDir(p.slug)) ? fs.readdirSync(rawDir(p.slug)).filter((f) => PHOTO_EXT.includes(path.extname(f).toLowerCase())).length : 0} photos waiting`);
   console.log(have.join(" | "));
 }
