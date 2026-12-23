@@ -34,8 +34,13 @@ const nextConfig = {
     remotePatterns: [{ protocol: "https", hostname: "**.supabase.co" }],
   },
   // Once a custom domain is set, the free *.vercel.app address and the www/non-www twin redirect to it.
+  // Tiffin by Saze is now Saze Restro: its old page and old photo addresses keep working.
   async redirects() {
-    return redirectRules();
+    return [
+      ...redirectRules(),
+      { source: "/p/tiffin-by-saze", destination: "/p/saze-restro", permanent: true },
+      { source: "/images/menu/tiffin-by-saze/:path*", destination: "/images/menu/saze-restro/:path*", permanent: true },
+    ];
   },
   // Small, safe set of security headers.
   async headers() {

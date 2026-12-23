@@ -21,7 +21,7 @@ const PHOTO_EXT = [".jpg", ".jpeg", ".png", ".webp", ".heic", ".heif"];
 const PLACES = [
   { slug: "sam-cafe-restro", name: "SAM Cafe & Restro", csv: "documents/menu-import/sam-cafe-restro.csv" },
   { slug: "sweet-treats", name: "Sweet Treats Dharan", csv: "documents/menu-import/sweet-treats-dharan.csv" },
-  { slug: "tiffin-by-saze", name: "Tiffin by Saze", csv: "documents/menu-import/tiffin-by-saze.csv" },
+  { slug: "saze-restro", name: "Saze Restro", csv: "documents/menu-import/saze-restro.csv" },
 ];
 
 /** "Pork Mo: Mo (Steam)" -> "pork-mo-mo-steam" */

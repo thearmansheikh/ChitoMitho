@@ -1,6 +1,6 @@
--- Attaches the real dish photos in public/images/menu/tiffin-by-saze/ to the menu.
+-- Attaches the real dish photos in public/images/menu/saze-restro/ to the menu.
 -- Safe to run again; it only fills items that have no picture yet.
-update public.items i set image_url = '/images/menu/tiffin-by-saze/' || v.file || '.webp'
+update public.items i set image_url = '/images/menu/saze-restro/' || v.file || '.webp'
 from public.places p, (values
   ('AMERICANO', 'americano'),
   ('BLUEBERRY LATTE', 'blueberry-latte'),
@@ -106,8 +106,8 @@ from public.places p, (values
   ('WILDCAT COOLER', 'wildcat-cooler'),
   ('WINGS FRY (PER PIECE)', 'wings-fry-per-piece')
 ) as v(item, file)
-where p.slug = 'tiffin-by-saze' and i.place_id = p.id and i.name = v.item and i.image_url is null;
+where p.slug = 'saze-restro' and i.place_id = p.id and i.name = v.item and i.image_url is null;
 
 select p.name as place, count(*) filter (where i.image_url is not null) as with_photo, count(*) as dishes
 from public.items i join public.places p on p.id = i.place_id
-where p.slug = 'tiffin-by-saze' group by p.name;
+where p.slug = 'saze-restro' group by p.name;

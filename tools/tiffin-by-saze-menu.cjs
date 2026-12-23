@@ -1,4 +1,4 @@
-// The printed menu for Tiffin by Saze (5 card photos: IMG_5006-5010 in documents/menu-import).
+// The printed menu for Saze Restro (first listed as Tiffin by Saze) (5 card photos: IMG_5006-5010 in documents/menu-import).
 // Every name and price is as printed on the card. Where one printed line carried two or three prices
 // (sizes, half/full, milkshake/smoothie) it is split into one item per price, named the way the card
 // words them. Nepali names are transliterations, like the other three menus.
@@ -6,7 +6,7 @@
 const fs = require("fs");
 const path = require("path");
 
-const PLACE = "tiffin-by-saze";
+const PLACE = "saze-restro";
 const TANDOORI_NOTE = "TANDOORI ITEMS TAKE TIME TO PREPARE!";
 
 // [category, nepali, [[name, price, nepali, description?], ...]]
@@ -222,7 +222,7 @@ const csvCell = (s) => (/[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s
 const csv = ["Category,Name,Price,Nepali name,Description", ...flat.map((r) => [r.cat, r.name, r.price, r.ne, r.desc ?? ""].map(csvCell).join(","))].join("\n") + "\n";
 
 const out = [];
-out.push("-- Loads the printed menu for Tiffin by Saze (5 card photos) into the live database.");
+out.push("-- Loads the printed menu for Saze Restro (5 card photos) into the live database.");
 out.push("-- Paste this whole file into Supabase > SQL Editor and press Run, once.");
 out.push("-- Safe to run again: it only adds categories and items that are not there yet, and changes nothing else.");
 out.push(`-- Prices and names are exactly as printed on the card (${MENU.length} categories, ${flat.length} items).`);
@@ -264,6 +264,6 @@ out.push("group by pl.name;");
 out.push("");
 
 const root = path.join(__dirname, "..");
-fs.writeFileSync(path.join(root, "documents/menu-import/tiffin-by-saze.csv"), csv);
+fs.writeFileSync(path.join(root, "documents/menu-import/saze-restro.csv"), csv);
 fs.writeFileSync(path.join(root, "supabase/migrations/0025_tiffin_by_saze_menu.sql"), out.join("\n"));
 console.log(`categories ${MENU.length}, items ${flat.length}`);
