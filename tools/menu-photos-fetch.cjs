@@ -65,14 +65,13 @@ const QUERY = {
 };
 
 const MORE_QUERIES = {"corn-paneer-wrap":"vegetable wrap","fish-finger-wrap":"fish wrap","crunchy-chicken-wrap":"chicken wrap","chicken-hakka-noodles":"chicken noodles","veg-hakka-noodles":"vegetable noodles","pork-hakka-noodles":"pork noodles","egg-hakka-noodles":"egg noodles","mixed-hakka-noodles":"noodles","garden-fresh-salad":"green salad","high-voltage-pork":"pork chops","timur-chicken":"chicken curry","chicken-sadeko":"chicken salad grilled","pork-sadeko":"pork dish","chicken-hot-wings":"chicken wings","pork-chilli":"chilli pork","sausage-fried":"fried sausages","sausage-chilli":"sausage dish","sukuti-sadeko":"dried meat","sukuti-fire":"dried meat chilli","veg-biryani":"vegetable biryani","pork-fried-rice":"fried rice","mixed-fried-rice":"fried rice","club-burger":"burger","margherita":"margherita pizza","funghi":"mushroom pizza","italian":"pizza","paneer-chilli":"paneer","mushroom-cholla":"mushroom dish","peanuts-sadeko":"peanuts snack","wai-wai-sadeko":"noodle snack","chatpate":"street food snack","paneer-pakauda":"paneer fritters","veg-pakauda":"vegetable fritters","french-fries":"french fries","chips-chilli":"potato chilli","plain-omelette":"omelette","sunny-side-up":"fried egg","muesli-bowl":"muesli","kodo-ko-roti":"roti flatbread","fapar-ko-roti":"flatbread","regular-breakfast":"breakfast plate","american-breakfast":"breakfast plate","lokaliko-makai":"corn on the cob","choco-vanilla":"chocolate cake","pineapple":"pineapple cake","black-forest":"black forest cake","white-forest":"cream cake","mocha":"mocha cake","chocolate-cake":"chocolate cake","white-chocolate-cake":"white chocolate cake","kitkat-cake":"chocolate cake slices","chocolate-truffle":"chocolate cake","blueberry-cake":"blueberry cake","mini-cake":"small cake","bento-cake":"cake box","red-velvet-without-cheese-cream":"red velvet cake","red-velvet-with-cheese-cream":"red velvet cake","bento-with-cupcake-normal":"cupcakes","bento-with-cupcake-extra-design":"decorated cupcake"};
+// Search terms for the Tiffin by Saze card (their dish names are written in capitals; these read better to a photo search).
+const SAZE_QUERY = {"dry-fry-papad":"papadum","peanut-sadheko":"peanut snack","veg-pakoda":"vegetable pakora","masala-papad":"papadum","crispy-corn":"fried corn","mustang-alu":"potato curry bowl","onion-pakoda":"onion bhaji","paneer-pakoda":"paneer pakora","paneer-chilly":"chilli paneer","paneer-tikka":"paneer tikka","tandoori-wings":"tandoori chicken","chicken-seekh-kebab":"seekh kebab","tandoori-chicken-half":"tandoori chicken","tandoori-chicken-full":"tandoori chicken","wings-fry-per-piece":"fried chicken wings","sausage-fry-3-pcs":"fried sausage","chicken-pakoda":"chicken pakora","chicken-sadheko":"chicken salad grilled","chicken-chilly":"chilli chicken","chicken-drumstick":"chicken drumstick","tumi-jr-chicken":"fried chicken","hot-spicy-wings-6-pcs":"spicy chicken wings","chicken-lolipop":"chicken lollipop","grilled-chicken":"grilled chicken","chicken-basket":"fried chicken","buffalo-wings":"buffalo wings","korean-wings-6-pcs":"korean fried chicken","chicken-tikka":"chicken tikka","fish-and-chips":"fish and chips","grilled-whole-fish":"grilled fish","veg-biriyani":"vegetable biryani","chicken-dum-biriyani":"chicken biryani","paneer-biriyani":"paneer biryani","sukhi-roti":"roti flatbread","tandoori-roti":"tandoori roti","rumali-roti":"rumali roti","plain-naan":"naan bread","butter-naan":"butter naan","garlic-naan":"garlic naan","butter-garlic-naan":"garlic naan","masala-kulcha":"kulcha bread","paneer-kulcha":"stuffed kulcha","dal-fry":"dal fry","mix-veg-curry":"vegetable curry","dal-makhani":"dal makhani","sahi-paneer":"shahi paneer","butter-paneer-masala":"paneer butter masala","kadhai-paneer":"kadai paneer","paneer-tikka-masala":"paneer tikka masala","chicken-masala":"chicken curry","butter-chicken-masala":"butter chicken","kadhai-chicken":"chicken curry","chicken-do-pyaza":"chicken curry","hyderabadi-green-chicken":"green chicken curry","chicken-tikka-masala":"chicken tikka masala","ristretto":"espresso coffee","espresso":"espresso","doppio":"espresso shot","americano":"americano coffee","lungo":"espresso coffee","cappuccino":"cappuccino","latte":"latte coffee","flat-white":"flat white coffee","macchiato":"macchiato","caramel-macchiato":"caramel macchiato","affogato":"affogato","mocha-madness":"mocha coffee","iced-americano":"iced coffee","iced-latte":"iced latte","iced-mocha":"iced mocha","iced-cappuccino":"iced coffee","flavoured-latte-vanilla-caramel-honey":"vanilla latte","oreo-kitkat-chocolate-caramel":"chocolate frappe","mint-kiwi-blueberry-strawberry-lime":"lemonade drink","virgin-mojito":"virgin mojito","virgin-kiwi-mojito":"kiwi mojito","virgin-strawberry-mojito":"strawberry mojito","oreo-kitkat-milkshake":"oreo milkshake","vanilla-chocolate-caramel-strawberry-milkshake":"chocolate milkshake","vanilla-chocolate-caramel-strawberry-smoothie":"fruit smoothie","coke-fanta-sprite-250ml":"cola glass","coke-fanta-sprite-1-5l":"cola bottle","coke-fanta-sprite-2-25l":"cola bottle","peach-lemon-iced-tea":"iced tea","lemon-soda-sprite":"lemonade soda","masala-coke":"cola drink","hot-lemon":"hot lemon tea","hot-lemon-w-honey":"honey lemon tea","hot-lemon-honey-ginger":"ginger lemon tea","peach-tea":"peach iced tea","lemon-tea":"lemon tea","hot-chocolate":"hot chocolate","plain-lassi":"lassi","sweet-lassi":"sweet lassi","banana-lassi":"banana lassi","chocolate-lassi":"lassi","vanilla-lassi":"lassi","strawberry-lassi":"strawberry lassi","summer-sunrise":"orange mocktail","blueberry-latte":"blueberry latte","saze-special-mocktail":"mocktail drink","wildcat-cooler":"fruit mocktail","veg-momo-steam":"momo dumplings steamed","chicken-momo-steam":"momo dumplings","veg-momo-fry":"fried momo dumplings","chicken-momo-fry":"fried momo","veg-momo-kothey":"momo dumplings","chicken-momo-kothey":"momo dumplings","veg-momo-jhol":"momo jhol dumplings","chicken-momo-jhol":"momo jhol soup dumplings","veg-momo-chilly":"chilli momo","chicken-momo-chilly":"chilli momo","veg-noodles":"vegetable noodles","egg-noodles":"egg noodles","chicken-keema-noodles":"chicken noodles","veg-sizzler":"sizzler platter","chicken-sizzler":"sizzling chicken","clear-veg-soup":"clear vegetable soup","mushroom-soup":"mushroom soup","hot-sour-soup-veg":"hot and sour soup","clear-chicken-soup":"clear chicken soup","cream-of-mushroom-soup":"cream of mushroom soup","hot-sour-soup-chicken":"hot and sour soup","cream-of-chicken-soup":"cream of chicken soup","plain-rice":"steamed rice","jeera-rice":"cumin rice","veg-fried-rice":"vegetable fried rice","egg-fried-rice":"egg fried rice","chicken-fried-rice":"chicken fried rice","mix-non-veg-fried-rice":"fried rice","veg-pizza":"vegetable pizza","margherita-pizza":"margherita pizza","mushroom-pizza":"mushroom pizza","cheese-pizza":"cheese pizza","chicken-pizza":"chicken pizza","sausage-pizza":"sausage pizza","paneer-pizza":"paneer pizza","mushroom-chicken-pizza":"chicken mushroom pizza","mix-non-veg-pizza":"meat pizza","chicken-tikka-pizza":"chicken tikka pizza","meat-lover-pizza":"meat lovers pizza","extra-topping-cheese-mushroom-paneer-sausage":"pizza toppings","veg-burger":"vegetable burger","chicken-burger":"chicken burger","grilled-chicken-burger":"grilled chicken burger","sazes-special-burger-chicken":"chicken burger","veg-katti-roll":"kathi roll","chicken-katti-roll":"chicken kathi roll","chicken-shawarma":"chicken shawarma","paneer-shawarma":"paneer shawarma","french-fries":"french fries"};
 const slugToWords = (s) => s.replace(/-/g, " ").trim();
 
 // Photos seen and rejected: a pizza is not "Sausage Boiled", a rice thali is not "Nepali Salad".
 // Listed here so no later run quietly puts them back.
-const REJECTED = new Set([
-  "sausage-boiled", "nepali-salad", "vanilla", "chocolate-vanilla",
-  "strawberry", "butterscotch", "cake-truffle", "italian",
-]);
+const REJECTED = new Set(["sausage-boiled", "nepali-salad", "vanilla", "chocolate-vanilla", "strawberry", "butterscotch", "cake-truffle", "italian", "dry-fry-papad", "french-fries", "crispy-corn", "mustang-alu", "onion-pakoda", "chicken-seekh-kebab", "tandoori-wings", "tandoori-chicken-half", "sausage-fry-3-pcs", "chicken-sadheko", "hot-spicy-wings-6-pcs", "grilled-chicken", "tumi-jr-chicken", "veg-biriyani", "tandoori-roti", "rumali-roti", "butter-naan", "butter-garlic-naan", "dal-fry", "mix-veg-curry", "chicken-masala", "kadhai-chicken", "chicken-do-pyaza", "hyderabadi-green-chicken", "espresso", "doppio", "lungo", "iced-latte", "iced-cappuccino", "flavoured-latte-vanilla-caramel-honey", "vanilla-chocolate-caramel-strawberry-milkshake", "coke-fanta-sprite-250ml", "coke-fanta-sprite-1-5l", "coke-fanta-sprite-2-25l", "peach-lemon-iced-tea", "masala-coke", "hot-lemon-honey-ginger", "lemon-tea", "plain-lassi", "chocolate-lassi", "vanilla-lassi", "saze-special-mocktail", "chicken-momo-steam", "veg-momo-fry", "chicken-momo-fry", "veg-momo-kothey", "chicken-momo-kothey", "chicken-momo-jhol", "chicken-momo-chilly", "veg-noodles", "chicken-keema-noodles", "mushroom-soup", "hot-sour-soup-veg", "egg-fried-rice", "mix-non-veg-fried-rice", "veg-pizza", "cheese-pizza", "chicken-pizza", "mushroom-chicken-pizza", "extra-topping-cheese-mushroom-paneer-sausage", "chicken-burger", "sazes-special-burger-chicken"]);
 const rawDir = (place) => `public/images/raw/${place}`;
 const CREDITS = "documents/menu-photo-credits.csv";
 
@@ -89,19 +88,42 @@ function readCsv(p) {
 const slugOf = (s) => s.toLowerCase().replace(/[’']/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
 const PLACES = { "sam-cafe-restro": "documents/menu-import/sam-cafe-restro.csv", "sweet-treats": "documents/menu-import/sweet-treats-dharan.csv", "tiffin-by-saze": "documents/menu-import/tiffin-by-saze.csv" };
 
+// WordPress Photo Directory: every photo there is CC0, and its API has no 10-a-day search cap.
+// (Openverse allows 10 anonymous searches a day; Wikimedia Commons search was refusing requests.)
+const strip = (x) => String(x || "").replace(/<[^>]*>/g, " ").replace(/\s+/g, " ")
+  .replace(/&hellip;/g, "…").replace(/&amp;/g, "&").replace(/&#8217;/g, "’").replace(/&#8211;/g, "–").trim();
+
 async function search(term) {
-  const url = `https://api.openverse.org/v1/images/?q=${encodeURIComponent(term)}&license=cc0&page_size=12&extension=jpg`;
-  const res = await fetch(url, { headers: { "User-Agent": "chitto-mitho-menu (contact: site owner)" } });
-  if (!res.ok) throw new Error(`search failed ${res.status}`);
+  const url = "https://wordpress.org/photos/wp-json/wp/v2/photos?search=" + encodeURIComponent(term) + "&per_page=20&_embed=author";
+  const res = await fetch(url, { headers: { "User-Agent": "chitto-mitho-menu/1.0 (menu photos)" } });
+  if (!res.ok) throw new Error("search failed " + res.status);
   const json = await res.json();
-  // Only sources that describe their photos in words we can check, by a named photographer.
-  const TRUSTED = ["wikimedia", "wordpress"];
-  return (json.results || []).filter((r) =>
-    r.width >= 800 && r.height >= 600 &&
-    TRUSTED.includes(r.provider) &&
-    r.creator && String(r.creator).trim() !== "" &&
-    r.title && String(r.title).trim() !== ""
-  );
+  return (Array.isArray(json) ? json : []).map((p) => {
+    const thumb = p["photo-thumbnail-url"] || "";
+    return {
+      width: 1200, height: 900, provider: "wordpress",
+      creator: (p._embedded && p._embedded.author && p._embedded.author[0] && p._embedded.author[0].name) || "",
+      title: strip(p.title && p.title.rendered),
+      license: "cc0",
+      url: thumb.replace(/-d+xd+(?=.w+$)/, ""),
+      thumbnail: thumb,
+      foreign_landing_url: p.link || "",
+      mediaId: p.featured_media,
+      tags: [{ name: strip(p.content && p.content.rendered) }],
+    };
+  }).filter((r) => r.creator && r.title && r.url);
+}
+
+/** Ask for the 1024 px copy: the originals are phone-sized and can be 10 MB each. */
+async function sizedUrl(cand) {
+  if (!cand.mediaId) return cand.url;
+  try {
+    const r = await fetch("https://wordpress.org/photos/wp-json/wp/v2/media/" + cand.mediaId, { headers: { "User-Agent": "chitto-mitho-menu/1.0 (menu photos)" } });
+    if (!r.ok) return cand.url;
+    const m = await r.json();
+    const sz = (m.media_details && m.media_details.sizes) || {};
+    return (sz.large && sz.large.source_url) || (sz.medium_large && sz.medium_large.source_url) || m.source_url || cand.url;
+  } catch { return cand.url; }
 }
 
 async function grab(slug, place) {
@@ -110,10 +132,12 @@ async function grab(slug, place) {
   fs.mkdirSync(dir, { recursive: true });
   const existing = PHOTO_EXT.map((e) => path.join(dir, slug + e)).find((p) => fs.existsSync(p));
   if (existing) { console.log(`${slug}: already has a photo, skipped`); return "skipped"; }
-  const term = QUERY[slug] || MORE_QUERIES[slug] || slugToWords(slug);
+  const term = QUERY[slug] || SAZE_QUERY[slug] || MORE_QUERIES[slug] || slugToWords(slug);
   let results = [];
-  for (let attempt = 0; attempt < 3; attempt++) {
-    try { results = await search(term); break; } catch (e) { if (attempt === 2) { console.log(`${slug}: search failed (${e.message})`); return "failed"; } await new Promise((r) => setTimeout(r, 2000 * (attempt + 1))); }
+  // The public search throttles at 429 under a long run: back off and try again rather than lose the dish.
+  const WAITS = [15000, 45000, 90000];
+  for (let attempt = 0; attempt < WAITS.length + 1; attempt++) {
+    try { results = await search(term); break; } catch (e) { if (attempt === WAITS.length) { console.log(`${slug}: search failed (${e.message})`); return "failed"; } await new Promise((r) => setTimeout(r, WAITS[attempt])); }
   }
   if (!results.length) { console.log(`${slug}: nothing suitable for "${term}"`); return "none"; }
 
@@ -136,7 +160,8 @@ async function grab(slug, place) {
   for (const cand of pick0.slice(0, 4)) {
     for (let attempt = 0; attempt < 3 && !res; attempt++) {
       try {
-        const r = await fetch(cand.url, { headers: { "User-Agent": "chitto-mitho-menu/1.0 (menu photos)" } });
+        const direct = await sizedUrl(cand);
+        const r = await fetch(direct, { headers: { "User-Agent": "chitto-mitho-menu/1.0 (menu photos)" } });
         if (r.ok) { res = r; pick = cand; break; }
         if (r.status !== 429 && r.status >= 400 && r.status < 500) break; // not worth retrying
       } catch { /* network wobble: pause and retry */ }
@@ -179,7 +204,7 @@ async function grab(slug, place) {
     let r = "failed";
     try { r = await grab(d, place); } catch (e) { console.log(`${d}: error ${e.message}`); }
     if (r === "ok") ok++; else if (r === "none") none++;
-    await new Promise((r2) => setTimeout(r2, 600)); // be kind to the public API
+    await new Promise((r2) => setTimeout(r2, 2500)); // be kind to the public API (151 dishes in one run)
   }
   console.log(`fetched ${ok}, nothing suitable ${none}`);
 })();
