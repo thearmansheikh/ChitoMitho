@@ -1,7 +1,7 @@
 import "server-only";
 import { unstable_cache } from "next/cache";
 import { createClient } from "@supabase/supabase-js";
-import type { Area, Category, Closure, Item, Offer, Place, PlaceType, Settings } from "@/types/db";
+import type { Area, Category, Closure, GroceryProduct, Item, Offer, Place, PlaceType, Settings } from "@/types/db";
 import { nepalDates } from "./format";
 import { liquorEnabledOf } from "./liquor";
 import { DAY_NAMES, DAY_NAMES_NE, hoursFor, nepalWeekday, nextOpenHours, validWeekHours } from "./hours";
@@ -139,6 +139,21 @@ export const getFeatured = unstable_cache(
     });
   },
   ["featured"],
+  REVALIDATE,
+);
+
+/** Grocery products (migration 0030). Until that migration runs the table is missing: the list is simply empty. */
+export const getGroceryProducts = unstable_cache(
+  async (): Promise<GroceryProduct[]> => {
+    if (!isConfigured) return [];
+    const { data, error } = await sb().from("grocery_products").select("*").eq("is_available", true).order("sort_order").order("name");
+    if (error) {
+      if (!/does not exist|relation/i.test(error.message)) console.error("getGroceryProducts", error.message);
+      return [];
+    }
+    return ((data as GroceryProduct[]) ?? []).map((p) => ({ ...p, price_npr: Number(p.price_npr) }));
+  },
+  ["grocery_products"],
   REVALIDATE,
 );
 

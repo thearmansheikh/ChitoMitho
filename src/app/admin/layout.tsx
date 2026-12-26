@@ -9,6 +9,7 @@ const NAV = [
   ["/admin", "Dashboard"],
   ["/admin/places", "Places"],
   ["/admin/items", "Items"],
+  ["/admin/groceries", "Groceries"],
   ["/admin/import", "Import"],
   ["/admin/areas", "Areas"],
   ["/admin/toles", "Toles"],

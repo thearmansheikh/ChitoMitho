@@ -322,7 +322,12 @@ export default function DetailsSheet({ open, onClose, onConfirm, areas, initial,
           <span aria-hidden>ℹ️</span>
           <span>
             {selectedFixed !== null && selectedArea && (
-              <b className="block">{t("chargeFixed", { area: pick(selectedArea.name, selectedArea.name_ne, locale), amount: formatNPR(selectedFixed) })}</b>
+              <>
+                <b className="block">{t("chargeFixed", { area: pick(selectedArea.name, selectedArea.name_ne, locale), amount: formatNPR(selectedFixed) })}</b>
+                {(locale === "ne" ? selectedArea.charge_note_ne || selectedArea.charge_note : selectedArea.charge_note) && (
+                  <span className="block text-slate-600">{locale === "ne" ? selectedArea.charge_note_ne || selectedArea.charge_note : selectedArea.charge_note}</span>
+                )}
+              </>
             )}
             {deliveryFrom != null ? t("chargeNoteFrom", { amount: formatNPR(deliveryFrom) }) : t("chargeNote")}
           </span>
