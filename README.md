@@ -106,6 +106,24 @@ language and open `https://api.whatsapp.com/send?phone=977<number>&text=…` (th
 only saved on the customer's own phone for next time. When the shop is closed the customer can still order for
 later; when orders are paused (a holiday, a closed weekday) sending is blocked.
 
+## Languages and addresses
+
+English lives at the plain address (`/food`) and Nepali at the same address under `/ne` (`/ne/food`); both open
+the same page. `src/proxy.ts` rewrites a `/ne` address onto the English one with an `x-locale: ne` header, which
+`src/i18n.ts` reads for the words and `src/lib/meta.ts` reads for the title and description. English addresses
+never redirect; `/ne/admin` goes to `/admin`, because the admin has one address.
+
+Every page's tab title, search-result text, canonical address and `hreflang` pair come from `pageMeta`
+(`src/lib/seo.ts`): each language names itself as canonical and the pair points at each other (`en`, `ne`, and
+`x-default` → English). The Nepali title and description of each fixed page are in `NE_META` (`src/lib/meta.ts`);
+a shop page's come from the shop's Nepali name. `sitemap.xml` lists both addresses of every page with the same
+pair. Pages left out of search (basket, a place with no menu yet, liquor while it is switched off) carry no
+`hreflang` pair.
+
+The EN / नेपाली button moves the visitor to the matching address with a full page load, and opening any `/ne`
+address sets the language cookie, so a Nepali visitor stays in Nepali as they browse on — the links inside a page
+keep their English address, though.
+
 ## Deploy (Vercel)
 
 The live site deploys automatically each time `main` is pushed to GitHub.
