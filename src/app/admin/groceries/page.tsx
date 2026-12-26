@@ -19,7 +19,7 @@ export default function AdminGroceriesPage() {
   const load = useCallback(async () => {
     const { data, error } = await createClient().from("grocery_products").select("*").order("category").order("sort_order").order("name");
     if (error) {
-      if (/does not exist|relation/i.test(error.message)) setMissing(true);
+      if (/does not exist|relation|Could not find the table/i.test(error.message)) setMissing(true);
       else setError(error.message);
       return;
     }

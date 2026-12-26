@@ -148,7 +148,7 @@ export const getGroceryProducts = unstable_cache(
     if (!isConfigured) return [];
     const { data, error } = await sb().from("grocery_products").select("*").eq("is_available", true).order("sort_order").order("name");
     if (error) {
-      if (!/does not exist|relation/i.test(error.message)) console.error("getGroceryProducts", error.message);
+      if (!/does not exist|relation|Could not find the table/i.test(error.message)) console.error("getGroceryProducts", error.message);
       return [];
     }
     return ((data as GroceryProduct[]) ?? []).map((p) => ({ ...p, price_npr: Number(p.price_npr) }));
