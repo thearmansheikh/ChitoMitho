@@ -8,7 +8,7 @@ import SectionTitle from "@/components/ui/SectionTitle";
 import DishIcon, { DISH_TINT, dishFor, type DishName } from "@/components/ui/DishIcon";
 import type { PlaceType } from "@/types/db";
 import AddToBasket from "./AddToBasket";
-import { withUnit } from "@/lib/itemName";
+import { displayName, withUnit } from "@/lib/itemName";
 
 const BY_TYPE: Record<PlaceType, DishName> = { food: "burger", grocery: "grocery", liquor: "beer", gifts: "bouquet" };
 
@@ -26,7 +26,7 @@ export default async function TodaysPicks({ picks }: { picks: FeaturedItem[] }) 
       </div>
       <ul className="no-scrollbar -mx-4 flex scroll-pl-4 snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-3 pt-1">
         {picks.map(({ item, place }) => {
-          const name = pick(item.name, item.name_ne, locale);
+          const name = displayName(pick(item.name, item.name_ne, locale));
           const placeName = pick(place.name, place.name_ne, locale);
           const dish = dishFor(`${item.name} ${item.name_ne ?? ""}`, place.type === "food" ? null : place.type) ?? BY_TYPE[place.type];
           return (
@@ -56,7 +56,7 @@ export default async function TodaysPicks({ picks }: { picks: FeaturedItem[] }) 
                       label={name}
                       line={{
                         itemId: item.id, placeId: place.id, placeName: place.name, placeNameNe: place.name_ne, placeSlug: place.slug,
-                        placeType: place.type, name: withUnit(item.name, item.unit), nameNe: item.name_ne ? withUnit(item.name_ne, item.unit) : null, price: Number(item.price_npr),
+                        placeType: place.type, name: withUnit(displayName(item.name), item.unit), nameNe: item.name_ne ? withUnit(displayName(item.name_ne), item.unit) : null, price: Number(item.price_npr),
                       }}
                     />
                   </div>

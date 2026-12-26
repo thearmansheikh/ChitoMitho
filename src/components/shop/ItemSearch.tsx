@@ -7,7 +7,7 @@ import { pick } from "@/lib/names";
 import type { Category, Item, Place } from "@/types/db";
 import DishTile from "@/components/ui/DishTile";
 import AddToBasket from "./AddToBasket";
-import { withUnit } from "@/lib/itemName";
+import { displayName, withUnit } from "@/lib/itemName";
 
 const clean = (s: string) => s.toLowerCase().trim();
 
@@ -68,7 +68,7 @@ export default function ItemSearch({ places, categories, items, children }: {
           <ul className="space-y-3">
             {matches.map((i) => {
               const place = placeById.get(i.place_id)!;
-              const name = pick(i.name, i.name_ne, locale);
+              const name = displayName(pick(i.name, i.name_ne, locale));
               const cat = i.category_id ? catById.get(i.category_id) : undefined;
               return (
                 <li key={i.id} className={`flex items-center gap-3 rounded-2xl p-3 ring-1 ${i.is_available ? "bg-white shadow-card ring-slate-200/70" : "bg-slate-100 ring-slate-200"}`}>
@@ -83,7 +83,7 @@ export default function ItemSearch({ places, categories, items, children }: {
                     item={{ name: i.name, name_ne: i.name_ne, description: i.description, image_url: i.image_url, is_available: i.is_available, options: i.options, unit: i.unit }}
                     available={i.is_available}
                     label={name}
-                    line={{ itemId: i.id, placeId: place.id, placeName: place.name, placeNameNe: place.name_ne, placeSlug: place.slug, placeType: place.type, name: withUnit(i.name, i.unit), nameNe: i.name_ne ? withUnit(i.name_ne, i.unit) : null, price: Number(i.price_npr) }}
+                    line={{ itemId: i.id, placeId: place.id, placeName: place.name, placeNameNe: place.name_ne, placeSlug: place.slug, placeType: place.type, name: withUnit(displayName(i.name), i.unit), nameNe: i.name_ne ? withUnit(displayName(i.name_ne), i.unit) : null, price: Number(i.price_npr) }}
                   />
                 </li>
               );

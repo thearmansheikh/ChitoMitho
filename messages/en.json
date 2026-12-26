@@ -328,6 +328,7 @@
     "copied": "Link copied"
   },
   "food": {
+    "morePlaces": "More places, order on WhatsApp",
     "searchLabel": "Search dishes and cafés",
     "searchPlaceholder": "Search momo, burger, café…",
     "searchButton": "Search",

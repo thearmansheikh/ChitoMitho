@@ -13,7 +13,9 @@ export async function generateMetadata(): Promise<Metadata> {
   // While liquor is switched off this page says "coming soon", so search engines are asked to skip it.
   return pageMeta({
     title: on ? "Liquor delivery in Dharan (18+)" : "Liquor delivery: coming soon",
-    description: "Beer, wine and spirits delivered in Dharan for adults 18 and over. ID checked at the door. Order on WhatsApp.",
+    description: on
+      ? "Beer, wine and spirits delivered in Dharan for adults 18 and over. ID checked at the door. Order on WhatsApp."
+      : "Liquor delivery is coming soon in Dharan. We are not delivering liquor yet — please check back later. Food, groceries and gifts are on WhatsApp.",
     path: "/liquor",
     noindex: !on,
   });

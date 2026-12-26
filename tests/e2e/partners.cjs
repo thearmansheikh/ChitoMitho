@@ -10,7 +10,7 @@ const results = [];
 const ok = (n, p, extra = "") => { results.push(p); console.log((p ? "PASS " : "FAIL ") + n + (extra && !p ? "  -> " + String(extra).slice(0, 400) : "")); };
 const SOON = NE ? /मेनु छिट्टै आउँदैछ/ : /Menu coming soon/;
 // Places that really have a menu on the site, and a dish only they sell (proof the menu rendered).
-const WITH_MENU = { "the-chicken-box": /Combo 1/, "sam-cafe-restro": /Kodo ko Roti/, "sweet-treats": /Bento Cake/, "saze-restro": /VEG MOMO - STEAM/ };
+const WITH_MENU = { "the-chicken-box": /Combo 1/, "sam-cafe-restro": /Kodo ko Roti/, "sweet-treats": /Bento Cake/, "saze-restro": /Veg Momo - Steam/ };
 
 (async () => {
   const browser = await puppeteer.launch({ executablePath: CHROME, headless: "new", args: ["--no-sandbox"] });
