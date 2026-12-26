@@ -12,3 +12,7 @@ public/images/raw/*
 !public/images/raw/.gitkeep
 .next-*
 .unit-tmp*
+
+# Lighthouse reports and local server logs
+.lh/
+next*.log
