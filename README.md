@@ -145,6 +145,16 @@ without anyone remembering to update them:
 - **`lastModified`** in the sitemap: a dated list in `src/app/sitemap.ts` for the fixed pages (move a page's date
   when you change its words), the newest menu item for a shop page, the newest dish for a dish page.
 
+## Speed, offline and installing
+
+-  (registered by ) shows  when the phone has no signal.
+  Pages always come from the network first — prices and hours must be current — and only the site's own hashed static
+  files and pictures are kept. Never cached: pages, the basket, the admin, the API, "order again", query addresses.
+- "Add to home screen" () appears only after an order was sent, and "Don't show
+  again" keeps it away for good.
+- Every animation and transition stops under .
+- Measurements, the before/after table and where the weight still is: .
+
 ## Deploy (Vercel)
 
 The live site deploys automatically each time `main` is pushed to GitHub.
