@@ -41,6 +41,14 @@ export interface SaveOrder {
   device: "mobile" | "desktop";
   /** Honeypot. A person never fills this in; the server refuses the order if it is filled. */
   website: string;
+  /** Gift sent from abroad only: sender and recipient are kept on gift orders. */
+  sender_name?: string;
+  sender_phone?: string;
+  sender_country?: string;
+  recipient_name?: string;
+  recipient_phone?: string;
+  keep_surprise?: boolean;
+  want_photo?: boolean;
 }
 
 const ENDPOINT = "/api/orders";

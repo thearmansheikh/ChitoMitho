@@ -64,7 +64,9 @@ export default async function AreasPage() {
               <ul className="flex flex-wrap gap-2">
                 {list.map((a) => (
                   <li key={a.id} className="rounded-full bg-emerald-50 px-3 py-1.5 text-sm font-semibold text-emerald-900 ring-1 ring-emerald-100">
-                    {pick(a.name, a.name_ne, locale)}{fixedChargeOf(a) !== null && <span className="font-normal"> · {formatNPR(fixedChargeOf(a) as number)}</span>}
+                    {pick(a.name, a.name_ne, locale)}
+                    {fixedChargeOf(a) !== null && <span className="font-normal"> · {formatNPR(fixedChargeOf(a) as number)}</span>}
+                    {(locale === "ne" ? a.charge_note_ne || a.charge_note : a.charge_note) && <span className="font-normal"> · {locale === "ne" ? a.charge_note_ne || a.charge_note : a.charge_note}</span>}
                   </li>
                 ))}
               </ul>
@@ -81,7 +83,7 @@ export default async function AreasPage() {
         <div className="rounded-2xl bg-white p-5 shadow-card ring-1 ring-slate-200/70">
           <h2 className="font-bold">{t("chargeTitle")}</h2>
           <p className="mt-1 text-slate-700">{from != null ? t("chargeBodyFrom", { amount: formatNPR(from) }) : t("chargeBody")}</p>
-          {fixedList && <p className="mt-2 font-semibold text-slate-800">{t("fixedCharges", { list: fixedList })}</p>}
+          {fixedList && <p className="mt-2 font-semibold text-slate-800">{t("fixedChargesUsual", { list: fixedList })}</p>}
         </div>
         <div className="rounded-2xl bg-white p-5 shadow-card ring-1 ring-slate-200/70">
           <h2 className="font-bold">{t("hoursTitle")}</h2>

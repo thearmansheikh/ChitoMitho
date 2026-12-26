@@ -10,6 +10,7 @@ const TILES = [
   ["/admin/orders/new", "New order", "Add a phone or WhatsApp order"],
   ["/admin/places", "Places", "Cafés, restaurants, shops"],
   ["/admin/items", "Items", "Menus, prices, sold-out"],
+  ["/admin/groceries", "Groceries", "Products with photo, unit and price"],
   ["/admin/import", "Import a menu", "Paste or upload a whole menu at once"],
   ["/admin/areas", "Areas", "Delivery area list"],
   ["/admin/toles", "Toles", "Streets and toles customers can pick"],

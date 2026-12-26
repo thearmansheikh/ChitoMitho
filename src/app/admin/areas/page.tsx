@@ -7,7 +7,7 @@ import { btnDanger, btnGhost, btnPrimary, Card, Field, inputCls, Notice } from "
 import type { Area, AreaGroup } from "@/types/db";
 
 const GROUPS: AreaGroup[] = ["dharan", "itahari", "biratnagar", "nearby"];
-const EMPTY = { name: "", name_ne: "", area_group: "dharan" as AreaGroup, charge: "" };
+const EMPTY = { name: "", name_ne: "", area_group: "dharan" as AreaGroup, charge: "", note: "", noteNe: "" };
 
 export default function AreasPage() {
   const sb = createClient();
@@ -15,10 +15,16 @@ export default function AreasPage() {
   const [form, setForm] = useState(EMPTY);
   const [editing, setEditing] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  /** True once migration 0030 has been run (areas.charge_note exists). */
+  const [notesReady, setNotesReady] = useState(false);
 
   const load = useCallback(async () => {
     const { data, error } = await createClient().from("areas").select("*").order("area_group").order("sort_order").order("name");
-    if (error) setError(error.message); else setAreas(data as Area[]);
+    if (error) setError(error.message); else {
+      const rows = (data as Area[]) ?? [];
+      setAreas(rows);
+      setNotesReady(rows.length > 0 && rows.some((a) => "charge_note" in a));
+    }
   }, []);
   useEffect(() => { load(); }, [load]);
 
@@ -27,7 +33,7 @@ export default function AreasPage() {
     setError(null);
     const charge = form.charge.trim() === "" ? null : Number(form.charge);
     if (charge !== null && (!Number.isFinite(charge) || charge < 0)) return setError("Enter the fixed delivery charge as a number, or leave it empty.");
-    const row = { name: form.name.trim(), name_ne: form.name_ne.trim() || null, area_group: form.area_group, delivery_charge_npr: charge };
+    const row = { name: form.name.trim(), name_ne: form.name_ne.trim() || null, area_group: form.area_group, delivery_charge_npr: charge, ...(notesReady ? { charge_note: form.note.trim() || null, charge_note_ne: form.noteNe.trim() || null } : {}) };
     const inGroup = areas.filter((a) => a.area_group === form.area_group);
     const res = editing
       ? await sb.from("areas").update(row).eq("id", editing)
@@ -77,7 +83,13 @@ export default function AreasPage() {
           <Field label="Fixed delivery charge, Rs. (optional)">
             <input className={inputCls} inputMode="decimal" value={form.charge} onChange={(e) => setForm({ ...form, charge: e.target.value })} placeholder="e.g. 50" />
           </Field>
-          <p className="text-xs text-slate-500 sm:col-span-4">Leave the charge empty when it depends on distance and the order. With a charge, customers are told it when they choose this area, and it goes into the WhatsApp order.</p>
+          {notesReady && (
+            <>
+              <Field label="Charge note, English (optional)"><input className={inputCls} value={form.note} onChange={(e) => setForm({ ...form, note: e.target.value })} placeholder="e.g. up to 3 km" /></Field>
+              <Field label="Charge note, Nepali (optional)"><input className={inputCls} value={form.noteNe} onChange={(e) => setForm({ ...form, noteNe: e.target.value })} /></Field>
+            </>
+          )}
+          <p className="text-xs text-slate-500 sm:col-span-4">Leave the charge empty when it depends on distance and the order. A charge is always shown as “usually Rs. X, confirmed on WhatsApp”. The note is a short extra line for this area (how far it covers, what makes it more).</p>
           <div className="flex gap-2 sm:col-span-4">
             <button className={btnPrimary}>{editing ? "Save" : "Add area"}</button>
             {editing && <button type="button" className={btnGhost} onClick={() => { setEditing(null); setForm(EMPTY); }}>Cancel</button>}
@@ -98,7 +110,7 @@ export default function AreasPage() {
                   <button className={btnGhost} aria-label={`Move ${a.name} up`} disabled={i === 0} onClick={() => move(a, -1)}>↑</button>
                   <button className={btnGhost} aria-label={`Move ${a.name} down`} disabled={i === list.length - 1} onClick={() => move(a, 1)}>↓</button>
                   <button className={btnGhost} onClick={() => toggle(a)}>{a.is_active ? "Deactivate" : "Activate"}</button>
-                  <button className={btnGhost} onClick={() => { setEditing(a.id); setForm({ name: a.name, name_ne: a.name_ne ?? "", area_group: a.area_group, charge: a.delivery_charge_npr == null ? "" : String(Number(a.delivery_charge_npr)) }); window.scrollTo({ top: 0, behavior: "smooth" }); }}>Edit</button>
+                  <button className={btnGhost} onClick={() => { setEditing(a.id); setForm({ name: a.name, name_ne: a.name_ne ?? "", area_group: a.area_group, charge: a.delivery_charge_npr == null ? "" : String(Number(a.delivery_charge_npr)), note: a.charge_note ?? "", noteNe: a.charge_note_ne ?? "" }); window.scrollTo({ top: 0, behavior: "smooth" }); }}>Edit</button>
                   <button className={btnDanger} onClick={() => remove(a)}>Delete</button>
                 </div>
               </Card>

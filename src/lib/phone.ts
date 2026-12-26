@@ -13,6 +13,24 @@ export type NepalPhone =
 const MOBILE = /^9[78]\d{8}$/;        // 9812345678
 const LANDLINE = /^0\d{8,9}$/;        // 0 + 2-digit area code (025 Dharan, 021 Biratnagar) + 6-7 digits
 
+/**
+ * A WhatsApp number from anywhere: an optional + or 00, then 7 to 15 digits (E.164 has at most 15).
+ * Used for the sender of a gift sent from abroad; the recipient in Nepal keeps the Nepal rules above.
+ */
+export function normalizeIntlPhone(input: string): { ok: true; e164: string } | { ok: false; reason: "empty" | "invalid" } {
+  if (typeof input !== "string") return { ok: false, reason: "invalid" };
+  let d = input.replace(/[^\d+]/g, "");
+  if (!d) return { ok: false, reason: "empty" };
+  if (d.startsWith("00")) d = "+" + d.slice(2);
+  if (d.startsWith("+")) {
+    const digits = d.slice(1);
+    return /^\d{7,15}$/.test(digits) ? { ok: true, e164: "+" + digits } : { ok: false, reason: "invalid" };
+  }
+  // No plus: a number that starts with 0 is a local number with no country code, which cannot be guessed.
+  if (d.startsWith("0")) return { ok: false, reason: "invalid" };
+  return /^\d{7,15}$/.test(d) ? { ok: true, e164: "+" + d } : { ok: false, reason: "invalid" };
+}
+
 export function normalizeNepalPhone(input: string): NepalPhone {
   if (typeof input !== "string") return { ok: false, reason: "invalid" };
   // Spaces, dashes, brackets and dots are how people write numbers; drop them.

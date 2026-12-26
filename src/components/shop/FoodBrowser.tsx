@@ -16,17 +16,23 @@ import { displayName, withUnit } from "@/lib/itemName";
 import PlaceCard from "./PlaceCard";
 import WhatsAppLink from "@/components/WhatsAppLink";
 import { searchOrderMessage, type Lang } from "@/lib/whatsapp";
+import { hasMatches, looksPersonal, prepareSearch, searchScored } from "@/lib/search";
+import { track } from "@/lib/track";
 
 const clean = (s: string) => s.toLowerCase().trim();
 
 /** Search and browse: type a word or tap a craving, see matching dishes and cafés from everywhere at once. */
-export default function FoodBrowser({ places, categories, items, initialQuery, whatsapp }: {
+export default function FoodBrowser({ places, categories, items, initialQuery, whatsapp, searchPlaces, searchItems, searchCategories }: {
   places: Place[];
   categories: Category[];
   items: Item[];
   initialQuery: string;
   /** The shop's WhatsApp number, for "can't find it? ask us". */
   whatsapp: string;
+  /** What search looks through: every place and section (cafés, bakery, gifts), not just the food list. */
+  searchPlaces?: Place[];
+  searchItems?: Item[];
+  searchCategories?: Category[];
 }) {
   const t = useTranslations("food");
   const pg = useTranslations("pages");
@@ -49,19 +55,36 @@ export default function FoodBrowser({ places, categories, items, initialQuery, w
   const words = useMemo(() => clean(q).split(/\s+/).filter(Boolean), [q]);
   const searching = words.length > 0;
 
+  // The search index covers every orderable item on the site, so a cake from the bakery answers a search
+  // made on the food page. Rankings: exact name, then starts with, then the words in the name, then a
+  // description/category/shop match, then a partial letter match; available items first within a rank.
+  const searchIndex = useMemo(() => {
+    const sPlaces = searchPlaces ?? places;
+    const sCats = searchCategories ?? categories;
+    const sItems = searchItems ?? items;
+    const pById = new Map(sPlaces.map((p) => [p.id, p]));
+    const cById = new Map(sCats.map((x) => [x.id, x]));
+    const rows = sItems.filter((i) => pById.has(i.place_id));
+    return {
+      rows,
+      pById,
+      cById,
+      prepared: prepareSearch(rows, (i) => {
+        const place = pById.get(i.place_id)!;
+        const cat = i.category_id ? cById.get(i.category_id) : undefined;
+        return { name: i.name, nameNe: i.name_ne, description: i.description, category: cat?.name, categoryNe: cat?.name_ne, place: place.name, placeNe: place.name_ne };
+      }),
+    };
+  }, [places, categories, items, searchPlaces, searchCategories, searchItems]);
+
   const matchedItems = useMemo(() => {
     if (!searching) return [];
-    return items
-      .filter((i) => {
-        const place = placeById.get(i.place_id);
-        if (!place) return false;
-        const cat = i.category_id ? catById.get(i.category_id) : undefined;
-        const hay = clean([i.name, i.name_ne, i.description, cat?.name, cat?.name_ne, place.name, place.name_ne].filter(Boolean).join(" "));
-        return words.every((w) => hay.includes(w));
-      })
-      .sort((a, b) => Number(b.is_available) - Number(a.is_available))
-      .slice(0, 30);
-  }, [items, placeById, catById, searching, words]);
+    return searchScored(searchIndex.prepared, q)
+      .sort((a, b) => a.score - b.score || Number(b.item.is_available) - Number(a.item.is_available))
+      .slice(0, 30)
+      .map((h) => h.item);
+  }, [searchIndex, searching, q]);
+
 
   // Places with their own hours that are closed right now go to the end (the browser knows the time only after load).
   const [clock, setClock] = useState(0);
@@ -84,6 +107,14 @@ export default function FoodBrowser({ places, categories, items, initialQuery, w
   const menuPlaceIds = useMemo(() => new Set(items.map((i) => i.place_id)), [items]);
   const placesWithMenu = searching ? matchedPlaces : matchedPlaces.filter((p) => menuPlaceIds.has(p.id));
   const placesWithoutMenu = searching ? [] : matchedPlaces.filter((p) => !menuPlaceIds.has(p.id));
+
+  // A search that finds nothing is written down (only the words and the day) so the team learns what to add.
+  useEffect(() => {
+    const text = q.trim();
+    if (!searching || matchedItems.length > 0 || matchedPlaces.length > 0 || text.length < 2 || looksPersonal(text)) return;
+    const id = setTimeout(() => track("search_no_results", { q: text.slice(0, 60) }), 1500);
+    return () => clearTimeout(id);
+  }, [q, searching, matchedItems.length, matchedPlaces.length]);
 
   const nothing = searching && matchedItems.length === 0 && matchedPlaces.length === 0;
 
@@ -108,7 +139,7 @@ export default function FoodBrowser({ places, categories, items, initialQuery, w
       </div>
 
       <div role="group" aria-label={c("title")} className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4 pb-1">
-        {CRAVINGS.map((x) => {
+        {CRAVINGS.filter((x) => hasMatches(searchIndex.prepared, x.q)).map((x) => {
           const on = clean(q) === x.q;
           return (
             <button
@@ -150,9 +181,9 @@ export default function FoodBrowser({ places, categories, items, initialQuery, w
           </h2>
           <ul className="space-y-3">
             {matchedItems.map((i) => {
-              const place = placeById.get(i.place_id)!;
+              const place = searchIndex.pById.get(i.place_id)!;
               const name = displayName(pick(i.name, i.name_ne, locale));
-              const cat = i.category_id ? catById.get(i.category_id) : undefined;
+              const cat = i.category_id ? searchIndex.cById.get(i.category_id) : undefined;
               return (
                 <li key={i.id} className={`flex items-center gap-3 rounded-2xl p-3 ring-1 ${i.is_available ? "bg-white shadow-card ring-slate-200/70" : "bg-slate-100 ring-slate-200"}`}>
                   <DishTile text={`${i.name} ${cat?.name ?? ""}`} type={place.type} />

@@ -7,6 +7,11 @@ export function deliveryFromOf(s: Pick<Settings, "delivery_from_npr">): number |
   return Number.isFinite(n) && n >= 0 ? n : null;
 }
 
+/** The "Send love home" page (gifts from abroad) is shown only when this is switched on. Off by default. */
+export function sendGiftsEnabledOf(s: Pick<Settings, "send_gifts_enabled">): boolean {
+  return s.send_gifts_enabled === true;
+}
+
 export function toOrderConfig(s: Settings): OrderConfig {
   return {
     openTime: s.open_time,

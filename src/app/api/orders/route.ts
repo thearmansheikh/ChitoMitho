@@ -1,7 +1,7 @@
 import { NextResponse, after } from "next/server";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { orderSchema, priceAndSnapshot, subtotalOf, type MenuPriceRow } from "@/lib/orderValidation";
-import { normalizeNepalPhone } from "@/lib/phone";
+import { normalizeIntlPhone, normalizeNepalPhone } from "@/lib/phone";
 import { notifyNewOrder } from "@/lib/notify";
 
 export const dynamic = "force-dynamic";
@@ -67,6 +67,23 @@ export async function POST(req: Request) {
   const phone = normalizeNepalPhone(input.customer_phone);
   if (!phone.ok) return fail(400, "invalid_phone");
 
+  // Sender (abroad) and recipient (in Nepal), gift orders only. Same rules as the database function.
+  const isGift = input.order_type === "gifts" && !!(input.sender_name || input.recipient_name);
+  let senderPhone: string | null = null;
+  let recipientPhone: string | null = null;
+  if (isGift) {
+    if (input.sender_phone) {
+      const sp = normalizeIntlPhone(input.sender_phone);
+      if (!sp.ok) return fail(400, "invalid_phone");
+      senderPhone = sp.e164;
+    }
+    if (input.recipient_phone) {
+      const rp = normalizeNepalPhone(input.recipient_phone);
+      if (!rp.ok) return fail(400, "invalid_phone");
+      recipientPhone = rp.e164;
+    }
+  }
+
   const sb = publicClient();
   if (!sb) {
     console.error("orders: Supabase is not configured — cannot save orders");
@@ -114,6 +131,17 @@ export async function POST(req: Request) {
     device: input.device ?? null,
     visitor_id: input.visitor_id ?? null,
     ip_hash: ipHash,
+    ...(isGift
+      ? {
+          sender_name: input.sender_name ?? null,
+          sender_phone: senderPhone,
+          sender_country: input.sender_country ?? null,
+          recipient_name: input.recipient_name ?? null,
+          recipient_phone: recipientPhone,
+          keep_surprise: input.keep_surprise ?? null,
+          want_photo: input.want_photo ?? null,
+        }
+      : {}),
   };
 
   // The function upserts on the browser-made id: a retry after a timeout finds its own row and

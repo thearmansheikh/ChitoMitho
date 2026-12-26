@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { formatNPR } from "@/lib/format";
 import { pick } from "@/lib/names";
@@ -8,6 +8,8 @@ import type { Category, Item, Place } from "@/types/db";
 import DishTile from "@/components/ui/DishTile";
 import AddToBasket from "./AddToBasket";
 import { displayName, withUnit } from "@/lib/itemName";
+import { looksPersonal, prepareSearch, searchScored } from "@/lib/search";
+import { track } from "@/lib/track";
 
 const clean = (s: string) => s.toLowerCase().trim();
 
@@ -24,23 +26,33 @@ export default function ItemSearch({ places, categories, items, children }: {
   const [q, setQ] = useState("");
   const placeById = useMemo(() => new Map(places.map((p) => [p.id, p])), [places]);
   const catById = useMemo(() => new Map(categories.map((c) => [c.id, c])), [categories]);
-  const words = clean(q).split(/\s+/).filter(Boolean);
-  const searching = words.length > 0;
+  const searching = clean(q).length > 0;
+
+  // Same search engine as the food page: synonyms, plurals, a small typo, ranked by how well the name fits.
+  const prepared = useMemo(
+    () => prepareSearch(items.filter((i) => placeById.has(i.place_id)), (i) => {
+      const place = placeById.get(i.place_id)!;
+      const cat = i.category_id ? catById.get(i.category_id) : undefined;
+      return { name: i.name, nameNe: i.name_ne, description: i.description, category: cat?.name, categoryNe: cat?.name_ne, place: place.name, placeNe: place.name_ne };
+    }),
+    [items, placeById, catById],
+  );
 
   const matches = useMemo(() => {
     if (!searching) return [];
-    return items
-      .filter((i) => {
-        const place = placeById.get(i.place_id);
-        if (!place) return false;
-        const cat = i.category_id ? catById.get(i.category_id) : undefined;
-        const hay = clean([i.name, i.name_ne, i.description, cat?.name, cat?.name_ne].filter(Boolean).join(" "));
-        return words.every((w) => hay.includes(w));
-      })
-      .sort((a, b) => Number(b.is_available) - Number(a.is_available))
-      .slice(0, 40);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [items, placeById, catById, q]);
+    return searchScored(prepared, q)
+      .sort((a, b) => a.score - b.score || Number(b.item.is_available) - Number(a.item.is_available))
+      .slice(0, 40)
+      .map((h) => h.item);
+  }, [prepared, searching, q]);
+
+  // A search that finds nothing is written down (only the words and the day) so the team learns what to add.
+  useEffect(() => {
+    const text = q.trim();
+    if (!searching || matches.length > 0 || text.length < 2 || looksPersonal(text)) return;
+    const id = setTimeout(() => track("search_no_results", { q: text.slice(0, 60) }), 1500);
+    return () => clearTimeout(id);
+  }, [q, searching, matches.length]);
 
   return (
     <div className="space-y-5">

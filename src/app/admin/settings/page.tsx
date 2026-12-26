@@ -17,6 +17,7 @@ type Form = {
   delivery_from: string;
   places_without_menu: "badge" | "hide";
   liquor_enabled: boolean;
+  send_gifts_enabled: boolean;
   different_days: boolean;
   week: DayHours[];
   orders_paused: boolean;
@@ -36,6 +37,8 @@ export default function SettingsPage() {
   const [error, setError] = useState<string | null>(null);
   const [ok, setOk] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  /** True once migration 0030 has been run: the Send-love-home switch can only be saved then. */
+  const [giftsReady, setGiftsReady] = useState(false);
 
   useEffect(() => {
     createClient().from("settings").select("*").eq("id", 1).maybeSingle().then(({ data, error }) => {
@@ -49,12 +52,14 @@ export default function SettingsPage() {
         delivery_from: s?.delivery_from_npr == null ? "" : String(Number(s.delivery_from_npr)),
         places_without_menu: s?.places_without_menu === "hide" ? "hide" : "badge",
         liquor_enabled: s?.liquor_enabled === true,
+        send_gifts_enabled: s?.send_gifts_enabled === true,
         ...weekState(s),
         orders_paused: s?.orders_paused ?? false,
         pause_message: s?.pause_message ?? "",
         announcement: s?.announcement ?? "",
         liquor_age_text: s?.liquor_age_text ?? "",
       });
+      setGiftsReady(!!s && "send_gifts_enabled" in s);
     });
   }, []);
 
@@ -80,6 +85,7 @@ export default function SettingsPage() {
       delivery_from_npr: fromNum,
       places_without_menu: f.places_without_menu,
       liquor_enabled: f.liquor_enabled,
+      ...(giftsReady ? { send_gifts_enabled: f.send_gifts_enabled } : {}),
       weekday_hours: f.different_days ? f.week : null,
       orders_paused: f.orders_paused,
       pause_message: f.pause_message.trim() || null,
@@ -87,7 +93,7 @@ export default function SettingsPage() {
       liquor_age_text: f.liquor_age_text.trim() || null,
     });
     setBusy(false);
-    if (error) setError(/weekday_hours/.test(error.message) ? "The weekday hours column is missing. Run supabase/migrations/0008_weekday_hours.sql in the Supabase SQL Editor first." : /places_without_menu/.test(error.message) ? "The places setting is missing. Run supabase/migrations/0018_partner_places.sql in the Supabase SQL Editor first." : /liquor_enabled/.test(error.message) ? "The liquor switch is missing. Run supabase/migrations/0019_liquor_switch_and_starter_categories.sql in the Supabase SQL Editor first." : /delivery_from_npr/.test(error.message) ? "The delivery amount column is missing. Run supabase/migrations/0012_delivery_from.sql in the Supabase SQL Editor first." : error.message); else setOk("Settings saved. The site updates within a minute.");
+    if (error) setError(/weekday_hours/.test(error.message) ? "The weekday hours column is missing. Run supabase/migrations/0008_weekday_hours.sql in the Supabase SQL Editor first." : /places_without_menu/.test(error.message) ? "The places setting is missing. Run supabase/migrations/0018_partner_places.sql in the Supabase SQL Editor first." : /liquor_enabled/.test(error.message) ? "The liquor switch is missing. Run supabase/migrations/0019_liquor_switch_and_starter_categories.sql in the Supabase SQL Editor first." : /send_gifts_enabled/.test(error.message) ? "The gifts-from-abroad switch is missing. Run supabase/migrations/0030_send_love_groceries_charges.sql in the Supabase SQL Editor first." : /delivery_from_npr/.test(error.message) ? "The delivery amount column is missing. Run supabase/migrations/0012_delivery_from.sql in the Supabase SQL Editor first." : error.message); else setOk("Settings saved. The site updates within a minute.");
   }
 
   return (
@@ -147,6 +153,13 @@ export default function SettingsPage() {
             Sell liquor (shows the Liquor page, menu links and cards; OFF hides all of it)
           </label>
           <Field label="Liquor age text"><input className={inputCls} value={f.liquor_age_text} onChange={(e) => set("liquor_age_text", e.target.value)} /></Field>
+          <label className={`flex min-h-[44px] items-center gap-3 rounded-lg bg-slate-50 p-3 font-semibold ${giftsReady ? "" : "opacity-60"}`}>
+            <input type="checkbox" className="h-5 w-5" disabled={!giftsReady} checked={f.send_gifts_enabled} onChange={(e) => set("send_gifts_enabled", e.target.checked)} />
+            <span>
+              Show “Send love home” (/send-gifts-to-dharan: gifts sent from abroad). Leave OFF until payment from abroad is settled.
+              {!giftsReady && <span className="block text-xs font-normal text-slate-500">Run supabase/migrations/0030_send_love_groceries_charges.sql in the Supabase SQL Editor to turn this on.</span>}
+            </span>
+          </label>
           <button className={btnPrimary} disabled={busy}>{busy ? "Saving…" : "Save settings"}</button>
         </form>
       </Card>

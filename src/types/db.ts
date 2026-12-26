@@ -70,6 +70,25 @@ export interface Area {
   sort_order: number;
   /** A fixed delivery charge for this area (for example inside BPKIHS). Null: depends on distance and order. */
   delivery_charge_npr?: number | null;
+  /** A short note shown next to the charge, English and Nepali ("usually Rs. 600, confirmed on WhatsApp"). */
+  charge_note?: string | null;
+  charge_note_ne?: string | null;
+}
+
+/** One grocery product (migration 0030): photo, unit, price and category. */
+export interface GroceryProduct {
+  id: string;
+  name: string;
+  name_ne: string | null;
+  category: string | null;
+  category_ne: string | null;
+  /** kg, packet, litre, dozen... */
+  unit: string | null;
+  price_npr: number;
+  description: string | null;
+  image_url: string | null;
+  is_available: boolean;
+  sort_order: number;
 }
 export interface Settings {
   id: 1;
@@ -85,6 +104,8 @@ export interface Settings {
   tomorrow_close_time?: string;
   /** Liquor is sold only when this is true. Off by default. */
   liquor_enabled?: boolean;
+  /** The "Send love home" gifts-from-abroad page is shown only when this is true. Off by default. */
+  send_gifts_enabled?: boolean;
   /** What to do with a place that has no menu yet. */
   places_without_menu?: "badge" | "hide";
   /** The delivery charge starts from this amount. Null: no amount is mentioned. */
