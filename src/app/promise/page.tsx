@@ -25,6 +25,7 @@ const SECTIONS = [
 
 export default async function PromisePage() {
   const t = await getTranslations("promise");
+  const pv = await getTranslations("orderPrivacy");
   const c = await getTranslations("common");
   const s = await getSettings();
   return (
@@ -37,7 +38,12 @@ export default async function PromisePage() {
             <span className="flex h-11 w-11 flex-none items-center justify-center rounded-xl bg-blue-50 text-2xl" aria-hidden>{icon}</span>
             <div>
               <h2 className="font-bold">{t(`${key}Title`)}</h2>
-              <p className="mt-1 text-slate-700">{t(`${key}Body`)}</p>
+              <p className="mt-1 text-slate-700">{key === "s3" ? `${pv("saved")} ${pv("onPhone")}` : t(`${key}Body`)}</p>
+              {key === "s3" && (
+                <Link href="/privacy" className="mt-1 inline-flex min-h-[44px] items-center text-sm font-semibold text-brand-blue underline">
+                  {pv("more")}
+                </Link>
+              )}
             </div>
           </li>
         ))}

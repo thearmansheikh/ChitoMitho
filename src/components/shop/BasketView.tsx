@@ -23,6 +23,7 @@ export default function BasketView({ config, areas, offers }: { config: OrderCon
   const d = useTranslations("delivery");
   const o = useTranslations("order");
   const gt = useTranslations("gifts");
+  const pv = useTranslations("orderPrivacy");
   const locale = useLocale();
   const { lines, extras, total, hydrated, setQty, setNote, remove, clear, saveLastOrder, notice, setNotice } = useBasket();
 
@@ -217,7 +218,7 @@ export default function BasketView({ config, areas, offers }: { config: OrderCon
         />
         <ul className="space-y-1.5 rounded-xl bg-emerald-50 p-3 text-sm text-emerald-900 ring-1 ring-emerald-200">
           <li className="flex gap-2"><span aria-hidden>💵</span><span>{t("payNote")}</span></li>
-          <li className="flex gap-2"><span aria-hidden>🔒</span><span>{t("privateNote")}</span></li>
+          <li className="flex gap-2"><span aria-hidden>🔒</span><span>{pv("saved")}</span></li>
         </ul>
         <button type="button" onClick={clear} className="min-h-[44px] w-full text-sm font-semibold text-brand-red">{t("clear")}</button>
       </div>

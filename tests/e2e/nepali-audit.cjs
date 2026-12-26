@@ -28,7 +28,8 @@ async function loadDbStrings() {
   const env = Object.fromEntries(fs.readFileSync(require("path").join(__dirname, "../../.env"), "utf8").split(/\r?\n/).filter((l) => l.includes("=")).map((l) => [l.slice(0, l.indexOf("=")).trim(), l.slice(l.indexOf("=") + 1).trim()]));
   const url = env.NEXT_PUBLIC_SUPABASE_URL.replace(/\/$/, "") + (env.NEXT_PUBLIC_SUPABASE_URL.includes(".supabase.co") ? "" : ".supabase.co");
   const get = async (table, cols) => (await (await fetch(`${url}/rest/v1/${table}?select=${cols}&limit=5000`, { headers: { apikey: env.NEXT_PUBLIC_SUPABASE_ANON_KEY, authorization: "Bearer " + env.NEXT_PUBLIC_SUPABASE_ANON_KEY } })).json());
-  const rows = [...(await get("places", "name,description,address")), ...(await get("categories", "name")), ...(await get("items", "name,description,unit")), ...(await get("areas", "name")), ...(await get("toles", "name"))];
+  // A promo code (the offers table's "code") is typed by the owner and is the same in every language.
+  const rows = [...(await get("places", "name,description,address")), ...(await get("categories", "name")), ...(await get("items", "name,description,unit")), ...(await get("areas", "name")), ...(await get("toles", "name")), ...(await get("offers", "code"))];
   DB_STRINGS = [...new Set(rows.flatMap((r) => Object.values(r)).filter((v) => typeof v === "string" && /[A-Za-z]/.test(v)).map((v) => v.trim()))].sort((x, y) => y.length - x.length);
 }
 const withoutDbText = (s) => { let r = s; for (const d of DB_STRINGS) if (d.length > 2 && r.includes(d)) r = r.split(d).join(" "); return r; };
