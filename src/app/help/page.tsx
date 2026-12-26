@@ -21,6 +21,7 @@ const COUNT = 14;
 
 export default async function HelpPage() {
   const t = await getTranslations("help");
+  const pv = await getTranslations("orderPrivacy");
   const locale = await getLocale();
   const c = await getTranslations("common");
   const s = await getSettings();
@@ -31,7 +32,7 @@ export default async function HelpPage() {
   const from = deliveryFromOf(s);
   const fixedList = fixedChargeList(await getAreas(), locale);
   const chargeAnswer = (from != null ? t("a3From", { amount: formatNPR(from) }) : t("a3", hours)) + (fixedList ? " " + t("fixedCharges", { list: fixedList }) : "");
-  const answer = (n: number) => (n === 4 && week ? t("a4Week", { schedule }) : n === 3 ? chargeAnswer : t(`a${n}`, hours));
+  const answer = (n: number) => (n === 4 && week ? t("a4Week", { schedule }) : n === 3 ? chargeAnswer : n === 13 ? `${pv("saved")} ${pv("onPhone")} ${t("a13More")}` : t(`a${n}`, hours));
   const items = Array.from({ length: COUNT }, (_, i) => ({ q: t(`q${i + 1}`), a: answer(i + 1) }));
 
   // Lets search engines show the answers directly.

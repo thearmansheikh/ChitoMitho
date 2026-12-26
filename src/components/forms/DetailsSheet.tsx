@@ -51,6 +51,7 @@ export default function DetailsSheet({ open, onClose, onConfirm, areas, initial,
   preview?: (d: Details, note: string, extra: SheetExtra) => string;
 }) {
   const t = useTranslations("order");
+  const pv = useTranslations("orderPrivacy");
   const locale = useLocale();
   const [d, setD] = useState<Details>(EMPTY_DETAILS);
   const [note, setNote] = useState("");
@@ -183,7 +184,7 @@ export default function DetailsSheet({ open, onClose, onConfirm, areas, initial,
             <h2 id="details-title" className="text-xl font-extrabold text-brand-blue">{t("title")}</h2>
             <p className="text-sm text-slate-600">{t("intro")}</p>
             <p className="mt-1 text-xs text-slate-500">
-              {t("privacyNote")}{" "}
+              {pv("saved")}{" "}
               <a href="/privacy" target="_blank" rel="noopener noreferrer" className="font-semibold text-brand-blue underline">{t("privacyLink")}</a>
             </p>
           </div>

@@ -16,7 +16,8 @@ export default function BasketCount() {
       <span aria-hidden className="inline-flex h-6 min-w-[1.5rem] items-center justify-center rounded-full bg-brand-red px-1.5 text-sm font-bold text-white">
         {count}
       </span>
-      <span aria-hidden className="text-sm font-semibold text-white/90">{formatNPR(total)}</span>
+      {/* One line, never wrapped. On the narrowest phones (under 360px) the amount would not fit beside the word and the count, so it waits for a wider screen. */}
+      <span aria-hidden className="whitespace-nowrap text-sm font-semibold text-white/90 max-[359px]:hidden">{formatNPR(total)}</span>
     </span>
   );
 }

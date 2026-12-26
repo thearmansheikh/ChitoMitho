@@ -6,6 +6,7 @@ import { useLocale, useTranslations } from "next-intl";
 import type { BasketLine } from "@/context/BasketContext";
 import { formatNPR } from "@/lib/format";
 import { pick } from "@/lib/names";
+import { displayName } from "@/lib/itemName";
 import { cleanOptions } from "@/lib/options";
 import type { PlaceType } from "@/types/db";
 import DishTile from "@/components/ui/DishTile";
@@ -23,7 +24,7 @@ export default function ItemRow({ item, line, placeType, tileText }: {
   const t = useTranslations("itemSheet");
   const c = useTranslations("common");
   const [open, setOpen] = useState(false);
-  const name = pick(item.name, item.name_ne, locale);
+  const name = displayName(pick(item.name, item.name_ne, locale));
   const available = item.is_available;
   const hasOptions = cleanOptions(item.options).length > 0;
 

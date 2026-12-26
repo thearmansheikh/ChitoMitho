@@ -12,7 +12,7 @@ import DishIcon, { DISH_TINT } from "@/components/ui/DishIcon";
 import DishTile from "@/components/ui/DishTile";
 import ScooterArt from "@/components/ui/ScooterArt";
 import AddToBasket from "./AddToBasket";
-import { withUnit } from "@/lib/itemName";
+import { displayName, withUnit } from "@/lib/itemName";
 import PlaceCard from "./PlaceCard";
 import WhatsAppLink from "@/components/WhatsAppLink";
 import { searchOrderMessage, type Lang } from "@/lib/whatsapp";
@@ -80,6 +80,11 @@ export default function FoodBrowser({ places, categories, items, initialQuery, w
     });
   }, [ordered, categories, searching, words]);
 
+  // Places that have a menu to show come first; the rest sit under their own heading so the list never looks half empty.
+  const menuPlaceIds = useMemo(() => new Set(items.map((i) => i.place_id)), [items]);
+  const placesWithMenu = searching ? matchedPlaces : matchedPlaces.filter((p) => menuPlaceIds.has(p.id));
+  const placesWithoutMenu = searching ? [] : matchedPlaces.filter((p) => !menuPlaceIds.has(p.id));
+
   const nothing = searching && matchedItems.length === 0 && matchedPlaces.length === 0;
 
   return (
@@ -146,7 +151,7 @@ export default function FoodBrowser({ places, categories, items, initialQuery, w
           <ul className="space-y-3">
             {matchedItems.map((i) => {
               const place = placeById.get(i.place_id)!;
-              const name = pick(i.name, i.name_ne, locale);
+              const name = displayName(pick(i.name, i.name_ne, locale));
               const cat = i.category_id ? catById.get(i.category_id) : undefined;
               return (
                 <li key={i.id} className={`flex items-center gap-3 rounded-2xl p-3 ring-1 ${i.is_available ? "bg-white shadow-card ring-slate-200/70" : "bg-slate-100 ring-slate-200"}`}>
@@ -167,7 +172,7 @@ export default function FoodBrowser({ places, categories, items, initialQuery, w
                     label={name}
                     line={{
                       itemId: i.id, placeId: place.id, placeName: place.name, placeNameNe: place.name_ne, placeSlug: place.slug,
-                      placeType: place.type, name: withUnit(i.name, i.unit), nameNe: i.name_ne ? withUnit(i.name_ne, i.unit) : null, price: Number(i.price_npr),
+                      placeType: place.type, name: withUnit(displayName(i.name), i.unit), nameNe: i.name_ne ? withUnit(displayName(i.name_ne), i.unit) : null, price: Number(i.price_npr),
                     }}
                   />
                 </li>
@@ -177,14 +182,28 @@ export default function FoodBrowser({ places, categories, items, initialQuery, w
         </section>
       )}
 
-      {matchedPlaces.length > 0 && (
+      {placesWithMenu.length > 0 && (
         <section aria-labelledby="places-h" className="space-y-3">
           <h2 id="places-h" className="flex items-center gap-2.5 text-lg font-bold">
             <span aria-hidden className="h-5 w-1.5 rounded-full bg-brand-red" />
             {t("places")}
           </h2>
           <div className="grid gap-3 sm:grid-cols-2">
-            {matchedPlaces.map((p) => (
+            {placesWithMenu.map((p) => (
+              <PlaceCard key={p.id} place={p} name={pick(p.name, p.name_ne, locale)} tags={placeTags(p.id, categories, locale)} comingSoon={pg("comingSoon")} />
+            ))}
+          </div>
+        </section>
+      )}
+
+      {placesWithoutMenu.length > 0 && (
+        <section aria-labelledby="more-places-h" className="space-y-3">
+          <h2 id="more-places-h" className="flex items-center gap-2.5 text-lg font-bold">
+            <span aria-hidden className="h-5 w-1.5 rounded-full bg-slate-300" />
+            {t("morePlaces")}
+          </h2>
+          <div className="grid gap-3 sm:grid-cols-2">
+            {placesWithoutMenu.map((p) => (
               <PlaceCard key={p.id} place={p} name={pick(p.name, p.name_ne, locale)} tags={placeTags(p.id, categories, locale)} comingSoon={pg("comingSoon")} />
             ))}
           </div>

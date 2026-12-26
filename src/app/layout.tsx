@@ -5,6 +5,7 @@ import { getLocale, getMessages, getTranslations } from "next-intl/server";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import BottomBar from "@/components/BottomBar";
+import CookieConsent from "@/components/CookieConsent";
 import TrackVisit from "@/components/TrackVisit";
 import { BasketProvider } from "@/context/BasketContext";
 import { getSettings } from "@/lib/data";
@@ -104,6 +105,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             <Header />
             <main id="main" className="mx-auto max-w-3xl px-4 py-6">{children}</main>
             <Footer />
+            <CookieConsent />
             <BottomBar />
           </BasketProvider>
         </NextIntlClientProvider>

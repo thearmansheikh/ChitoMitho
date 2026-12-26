@@ -1,4 +1,13 @@
 // Defaults used until settings come from Supabase (Prompt 2/3).
+/**
+ * The shop's name in Nepali — the one place it is set. messages/ne.json spells it "चित्तो मिठो";
+ * every Nepali message is shown with this spelling instead, so the whole site changes with one edit here.
+ */
+export const BRAND_NE = "छिटो मिठो";
+
+/** The spelling used inside messages/ne.json, which the constant above replaces. */
+export const BRAND_NE_IN_MESSAGES = "चित्तो मिठो";
+
 export const SITE = {
   openTime: "10:00",
   closeTime: "22:00",
