@@ -8,7 +8,9 @@ import { isTouchDevice } from "./openWhatsApp";
 
 export type TrackEvent =
   | "page_view" | "category_opened" | "item_added_to_basket" | "basket_opened"
-  | "order_started" | "order_submitted" | "whatsapp_icon_clicked" | "language_changed";
+  | "order_started" | "order_submitted" | "whatsapp_icon_clicked" | "language_changed"
+  /** A search that found nothing: only the words typed are kept, never anything that looks like a phone number. */
+  | "search_no_results";
 
 const SESSION_KEY = "cm-session-v1";
 

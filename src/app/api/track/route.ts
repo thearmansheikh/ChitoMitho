@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { z } from "zod";
+import { looksPersonal } from "@/lib/search";
 
 export const dynamic = "force-dynamic";
 
@@ -9,7 +10,7 @@ const MAX_BODY = 4_000;
 
 export const EVENT_NAMES = [
   "page_view", "category_opened", "item_added_to_basket", "basket_opened",
-  "order_started", "order_submitted", "whatsapp_icon_clicked", "language_changed",
+  "order_started", "order_submitted", "whatsapp_icon_clicked", "language_changed", "search_no_results",
 ] as const;
 
 /** Crawlers, link previews and headless browsers are not visitors. */
@@ -84,6 +85,14 @@ export async function POST(req: Request) {
   // Nothing inside the admin area is counted.
   if (e.path?.startsWith("/admin")) return quiet();
 
+  // A failed search keeps only the words typed, and nothing that looks like a phone number or an email.
+  let props = e.props ?? {};
+  if (e.event === "search_no_results") {
+    const q = String(props.q ?? "").trim().slice(0, 60);
+    if (!q || looksPersonal(q)) return quiet();
+    props = { q };
+  }
+
   const ip = clientIp(req);
   const ipHash = ip ? await hashIp(ip) : null;
 
@@ -103,7 +112,7 @@ export async function POST(req: Request) {
       device: e.device ?? null,
       referrer: e.referrer || null,
       utm_source: e.utm_source ?? null,
-      props: e.props ?? {},
+      props,
       ip_hash: ipHash,
     },
   });
