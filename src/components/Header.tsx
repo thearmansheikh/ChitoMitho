@@ -39,7 +39,10 @@ export default async function Header() {
         <NavLinks items={items} label={n("main")} />
 
         <div className="flex items-center gap-2">
-          <OpenBadge openTime={s.open_time} closeTime={s.close_time} paused={s.orders_paused} />
+          {/* The open/closed pill steps aside between 1024 and 1279px, where the menu, language toggle and both buttons need the room; the hours are on the page and in the footer. */}
+          <span className="lg:max-xl:hidden">
+            <OpenBadge openTime={s.open_time} closeTime={s.close_time} paused={s.orders_paused} />
+          </span>
           <LangToggle />
           {/* On phones these two live in the floating bottom bar; from tablet width up they live here. */}
           <Link
@@ -53,7 +56,7 @@ export default async function Header() {
             basketAware
             number={s.whatsapp_number}
             ariaLabel={bar("whatsapp")}
-            className="hidden h-11 w-11 items-center justify-center rounded-full bg-green-700 text-lg text-white transition hover:bg-green-800 active:scale-95 md:inline-flex lg:max-xl:hidden"
+            className="hidden h-11 w-11 items-center justify-center rounded-full bg-green-700 text-lg text-white transition hover:bg-green-800 active:scale-95 md:inline-flex"
           >
             <span aria-hidden>💬</span>
           </WhatsAppLink>

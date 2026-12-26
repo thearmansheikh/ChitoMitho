@@ -762,5 +762,12 @@
     "choose": "Choose",
     "less": "Fewer",
     "more": "More"
+  },
+  "consent": {
+    "label": "Privacy notice",
+    "title": "Your privacy",
+    "body": "We don't use advertising or tracking cookies. This site keeps your basket, your details and your language on this phone so ordering works, and saves each order so we can deliver it. Read more on the Privacy page.",
+    "ok": "Got it",
+    "privacy": "Read the Privacy policy"
   }
 }
