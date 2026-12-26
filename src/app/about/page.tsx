@@ -5,13 +5,14 @@ import { getTranslations } from "next-intl/server";
 import { getSettings } from "@/lib/data";
 import { SITE } from "@/lib/config";
 import PageHeader from "@/components/ui/PageHeader";
-import { pageMeta } from "@/lib/seo";
+import { localizedMeta } from "@/lib/meta";
 
-export const metadata: Metadata = pageMeta({
-  title: "About and contact – delivery in Dharan",
-  path: "/about",
-  description: "Chitto Mitho is an everyday delivery service in Dharan, Nepal. Opening hours, phone, WhatsApp, TikTok and Instagram."
-});
+export async function generateMetadata(): Promise<Metadata> {
+  return localizedMeta("/about", {
+    title: "About and contact – delivery in Dharan",
+    description: "Chitto Mitho is an everyday delivery service in Dharan, Nepal. Opening hours, phone, WhatsApp, TikTok and Instagram."
+  });
+}
 
 export default async function AboutPage() {
   const t = await getTranslations("about");

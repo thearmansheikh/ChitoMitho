@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import { getSettings } from "@/lib/data";
-import { pageMeta } from "@/lib/seo";
+import { localizedMeta, NE_META } from "@/lib/meta";
 import { liquorEnabledOf } from "@/lib/liquor";
 import AgeGate from "@/components/shop/AgeGate";
 import TypeMenus from "@/components/shop/TypeMenus";
@@ -11,14 +11,17 @@ import ServiceIcon from "@/components/ui/ServiceIcon";
 export async function generateMetadata(): Promise<Metadata> {
   const on = liquorEnabledOf(await getSettings());
   // While liquor is switched off this page says "coming soon", so search engines are asked to skip it.
-  return pageMeta({
-    title: on ? "Liquor delivery in Dharan (18+)" : "Liquor delivery: coming soon",
-    description: on
-      ? "Beer, wine and spirits delivered in Dharan for adults 18 and over. ID checked at the door. Order on WhatsApp."
-      : "Liquor delivery is coming soon in Dharan. We are not delivering liquor yet — please check back later. Food, groceries and gifts are on WhatsApp.",
-    path: "/liquor",
-    noindex: !on,
-  });
+  return localizedMeta(
+    "/liquor",
+    {
+      title: on ? "Liquor delivery in Dharan (18+)" : "Liquor delivery: coming soon",
+      description: on
+        ? "Beer, wine and spirits delivered in Dharan for adults 18 and over. ID checked at the door. Order on WhatsApp."
+        : "Liquor delivery is coming soon in Dharan. We are not delivering liquor yet — please check back later. Food, groceries and gifts are on WhatsApp.",
+      noindex: !on,
+    },
+    on ? NE_META["/liquor"] : NE_META["/liquor-off"],
+  );
 }
 
 export default async function LiquorPage() {

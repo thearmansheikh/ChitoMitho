@@ -3,17 +3,16 @@ import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { getAreas, getSettings } from "@/lib/data";
 import { sendGiftsEnabledOf } from "@/lib/orderConfig";
-import { pageMeta } from "@/lib/seo";
+import { localizedMeta } from "@/lib/meta";
 import PageHeader from "@/components/ui/PageHeader";
 import SendGiftForm from "@/components/shop/SendGiftForm";
 import TypeMenus from "@/components/shop/TypeMenus";
 
 export async function generateMetadata(): Promise<Metadata> {
   const on = sendGiftsEnabledOf(await getSettings());
-  return pageMeta({
+  return localizedMeta("/send-gifts-to-dharan", {
     title: "Send gifts to Dharan from abroad",
     description: "Send a cake, flowers or a gift to your family in Dharan from anywhere in the world. Pay on delivery in Nepal; delivery confirmed on WhatsApp.",
-    path: "/send-gifts-to-dharan",
     // Hidden until the switch is turned on: noindex, and not in the sitemap either.
     noindex: !on,
   });

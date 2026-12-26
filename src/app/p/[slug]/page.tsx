@@ -11,7 +11,7 @@ import PlaceInfo from "@/components/shop/PlaceInfo";
 import PageHeader, { type Tone } from "@/components/ui/PageHeader";
 import ServiceIcon, { type ServiceIconName } from "@/components/ui/ServiceIcon";
 import type { PlaceType } from "@/types/db";
-import { pageMeta } from "@/lib/seo";
+import { localizedMeta } from "@/lib/meta";
 import { SITE_URL } from "@/lib/site";
 import type { Metadata } from "next";
 
@@ -30,14 +30,21 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   if (!place) return {};
   const { items } = await getMenu([place.id]);
   const about = place.description ? ` ${SENTENCE(place.description)}` : "";
-  return pageMeta({
-    title: `Order from ${place.name} — delivered in Dharan`,
-    description: `Order from ${place.name} in Dharan.${about} Delivered by Chitto Mitho. Order on WhatsApp.`.slice(0, 200),
-    path: `/p/${place.slug}`,
-    image: place.cover_url ?? place.logo_url,
-    // A page with no menu yet says little, so search engines are asked to leave it out until it has one.
-    noindex: items.length === 0,
-  });
+  const nameNe = place.name_ne ?? place.name;
+  return localizedMeta(
+    `/p/${place.slug}`,
+    {
+      title: `Order from ${place.name} — delivered in Dharan`,
+      description: `Order from ${place.name} in Dharan.${about} Delivered by Chitto Mitho. Order on WhatsApp.`.slice(0, 200),
+      image: place.cover_url ?? place.logo_url,
+      // A page with no menu yet says little, so search engines are asked to leave it out until it has one.
+      noindex: items.length === 0,
+    },
+    {
+      title: `${nameNe} — धरानमा डेलिभरी`,
+      description: `${nameNe} बाट धरानमा अर्डर गर्नुहोस्। छिटो मिठोले डेलिभरी गर्छ। व्हाट्सएपमा अर्डर गर्नुहोस्।`.slice(0, 200),
+    },
+  );
 }
 
 export default async function PlacePage({ params }: { params: Promise<{ slug: string }> }) {

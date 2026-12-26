@@ -95,6 +95,34 @@ const PUBLIC = ["/", "/food", "/groceries", "/gifts", "/parcel", "/anything", "/
   ok("sitemap.xml: leaves out places with no menu (their pages are noindex)", !paths.some((p) => /^\/p\/(anzees-cafe-bakery|the-cake-palace|swad-restro|youberry-restaurant|circle-cafe-bar)$/.test(p)), JSON.stringify(paths.filter((p) => p.startsWith("/p/"))));
   ok("sitemap.xml: every address uses the same website address as the canonical links", urls.every((u) => !siteOrigin || new URL(u).origin === siteOrigin), `${siteOrigin} vs ${urls[0]}`);
 
+  // Nepali addresses: each language has its own address, and the pair points at each other with hreflang
+  const hreflangs = (html) => Object.fromEntries([...html.matchAll(/<link[^>]*rel="alternate"[^>]*>/g)].map((m) => {
+    const ne = (m[0].match(/hrefLang="([^"]*)"/) || [])[1], href = (m[0].match(/href="([^"]*)"/) || [])[1];
+    return [ne, href];
+  }));
+  const NEP = ["/", "/food", "/about", "/groceries", "/p/the-chicken-box"];
+  for (const p of NEP) {
+    const en = head((await get(p)).text), enAlt = hreflangs((await get(p)).text);
+    const np = p === "/" ? "/ne" : `/ne${p}`, nr = await get(np), nh = head(nr.text), neAlt = hreflangs(nr.text);
+    const label = np === "/ne" ? "/ne" : np;
+    const expectNe = (en.canonical || "").replace(/(\/?)$/, "") + (p === "/" ? "/ne" : "");
+    // the alternate addresses are built from the site origin, so compare pathnames
+    const pathOf = (u) => (u ? new URL(u).pathname.replace(/\/$/, "") || "/" : "?");
+    ok(`${label}: opens (200) and is in Nepali (<html lang="ne">)`, nr.status === 200 && nh.lang === "ne", `${nr.status} ${nh.lang}`);
+    ok(`${label}: has its own Nepali title, ending with the Nepali brand`, /छिटो मिठो$/.test(nh.title) && nh.title !== en.title, nh.title);
+    ok(`${label}: has its own Nepali description`, !!nh.description && nh.description !== en.description && nh.description.length >= 40, nh.description);
+    ok(`${label}: canonical points at its own Nepali address`, pathOf(nh.canonical) === (p === "/" ? "/ne" : np), `${nh.canonical} (expected ${expectNe})`);
+    ok(`${label}: names the English page and itself as alternates`, pathOf(neAlt.en) === p && pathOf(neAlt.ne) === np && pathOf(neAlt["x-default"]) === p, JSON.stringify(neAlt));
+    ok(`${label}: the English page names it back (hreflang pair)`, pathOf(enAlt.en) === p && pathOf(enAlt.ne) === np && pathOf(enAlt["x-default"]) === p, JSON.stringify(enAlt));
+    ok(`${label}: is open to search engines (no noindex)`, !/noindex/.test(nh.robots || ""), nh.robots);
+  }
+  const neb = await get("/ne/basket"), nebH = head(neb.text);
+  ok("/ne/basket: still noindex and carries no hreflang pair", /noindex/.test(nebH.robots || "") && Object.keys(hreflangs(neb.text)).length === 0, `${nebH.robots} ${JSON.stringify(hreflangs(neb.text))}`);
+  const neAdmin = await get("/ne/admin");
+  ok("/ne/admin: sends visitors to the one admin address", neAdmin.status >= 300 && neAdmin.status < 400, String(neAdmin.status));
+  ok("sitemap.xml: lists the Nepali address of every page it lists in English", PUBLIC.every((p) => paths.includes(p === "/" ? "/ne" : `/ne${p}`)), JSON.stringify(PUBLIC.filter((p) => !paths.includes(p === "/" ? "/ne" : `/ne${p}`))));
+  ok("sitemap.xml: every Nepali entry carries the hreflang pair", /<loc>[^<]*\/ne\/food<\/loc>\s*<xhtml:link rel="alternate" hreflang="en" href="[^"]*\/food" \/>\s*<xhtml:link rel="alternate" hreflang="ne" href="[^"]*\/ne\/food"/.test(sm.text), sm.text.slice(0, 300));
+
   const failed = results.filter((x) => !x).length;
   console.log(`\n${results.length - failed}/${results.length} checks passed`);
   process.exit(failed ? 1 : 0);

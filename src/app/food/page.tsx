@@ -5,13 +5,14 @@ import { noMenuModeOf, visiblePlaces } from "@/lib/places";
 import FoodBrowser from "@/components/shop/FoodBrowser";
 import PageHeader from "@/components/ui/PageHeader";
 import ServiceIcon from "@/components/ui/ServiceIcon";
-import { pageMeta } from "@/lib/seo";
+import { localizedMeta } from "@/lib/meta";
 
-export const metadata: Metadata = pageMeta({
-  title: "Food delivery in Dharan",
-  path: "/food",
-  description: "Order from cafés and restaurants in Dharan. Momo, burgers, coffee and more, delivered to your door. Order on WhatsApp."
-});
+export async function generateMetadata(): Promise<Metadata> {
+  return localizedMeta("/food", {
+    title: "Food delivery in Dharan",
+    description: "Order from cafés and restaurants in Dharan. Momo, burgers, coffee and more, delivered to your door. Order on WhatsApp."
+  });
+}
 
 export default async function FoodPage({ searchParams }: { searchParams: Promise<{ q?: string | string[] }> }) {
   const t = await getTranslations("pages");

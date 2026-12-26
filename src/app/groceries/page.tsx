@@ -4,15 +4,16 @@ import TypeMenus from "@/components/shop/TypeMenus";
 import ShoppingList from "@/components/shop/ShoppingList";
 import PageHeader from "@/components/ui/PageHeader";
 import ServiceIcon from "@/components/ui/ServiceIcon";
-import { pageMeta } from "@/lib/seo";
+import { localizedMeta } from "@/lib/meta";
 import { getSettings } from "@/lib/data";
 import GroceryProducts from "@/components/shop/GroceryProducts";
 
-export const metadata: Metadata = pageMeta({
-  title: "Grocery delivery in Dharan",
-  path: "/groceries",
-  description: "Order groceries and vegetables in Dharan, Itahari and Biratnagar, or type your own shopping list. Order on WhatsApp."
-});
+export async function generateMetadata(): Promise<Metadata> {
+  return localizedMeta("/groceries", {
+    title: "Grocery delivery in Dharan",
+    description: "Order groceries and vegetables in Dharan, Itahari and Biratnagar, or type your own shopping list. Order on WhatsApp."
+  });
+}
 
 export default async function GroceriesPage() {
   const t = await getTranslations("pages");

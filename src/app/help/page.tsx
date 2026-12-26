@@ -9,13 +9,14 @@ import { deliveryFromOf } from "@/lib/orderConfig";
 import { fixedChargeList } from "@/lib/areaCharges";
 import { formatNPR } from "@/lib/format";
 import { weekSummary } from "@/lib/weekText";
-import { pageMeta } from "@/lib/seo";
+import { localizedMeta } from "@/lib/meta";
 
-export const metadata: Metadata = pageMeta({
-  title: "Help: how ordering works",
-  path: "/help",
-  description: "Answers about ordering on WhatsApp, delivery charges, payment, opening hours, areas, changes and problems with Chitto Mitho in Dharan."
-});
+export async function generateMetadata(): Promise<Metadata> {
+  return localizedMeta("/help", {
+    title: "Help: how ordering works",
+    description: "Answers about ordering on WhatsApp, delivery charges, payment, opening hours, areas, changes and problems with Chitto Mitho in Dharan."
+  });
+}
 
 const COUNT = 14;
 

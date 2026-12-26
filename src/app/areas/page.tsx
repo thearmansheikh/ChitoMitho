@@ -11,13 +11,14 @@ import { weekSummary } from "@/lib/weekText";
 import PageHeader from "@/components/ui/PageHeader";
 import SectionTitle from "@/components/ui/SectionTitle";
 import type { AreaGroup } from "@/types/db";
-import { pageMeta } from "@/lib/seo";
+import { localizedMeta } from "@/lib/meta";
 
-export const metadata: Metadata = pageMeta({
-  title: "Delivery areas: Dharan, Itahari, Biratnagar",
-  path: "/areas",
-  description: "Chitto Mitho delivers in Dharan and nearby areas in every direction, including Itahari and Biratnagar. See where we deliver and how delivery charges work."
-});
+export async function generateMetadata(): Promise<Metadata> {
+  return localizedMeta("/areas", {
+    title: "Delivery areas: Dharan, Itahari, Biratnagar",
+    description: "Chitto Mitho delivers in Dharan and nearby areas in every direction, including Itahari and Biratnagar. See where we deliver and how delivery charges work."
+  });
+}
 
 const GROUPS: AreaGroup[] = ["dharan", "itahari", "biratnagar", "nearby"];
 const MAP_QUERY: Partial<Record<AreaGroup, string>> = {

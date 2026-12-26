@@ -1,13 +1,14 @@
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import PageHeader from "@/components/ui/PageHeader";
-import { pageMeta } from "@/lib/seo";
+import { localizedMeta } from "@/lib/meta";
 
-export const metadata: Metadata = pageMeta({
-  title: "Privacy: what this website stores",
-  path: "/privacy",
-  description: "In plain words: the order you send on WhatsApp is saved so the team can deliver it, visits are counted anonymously, and nothing else is kept."
-});
+export async function generateMetadata(): Promise<Metadata> {
+  return localizedMeta("/privacy", {
+    title: "Privacy: what this website stores",
+    description: "In plain words: the order you send on WhatsApp is saved so the team can deliver it, visits are counted anonymously, and nothing else is kept."
+  });
+}
 
 const COUNT = 8;
 

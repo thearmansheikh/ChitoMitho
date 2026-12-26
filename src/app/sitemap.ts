@@ -3,6 +3,7 @@ import { getPlaces, getSettings } from "@/lib/data";
 import { liquorEnabledOf } from "@/lib/liquor";
 import { sendGiftsEnabledOf } from "@/lib/orderConfig";
 import { hasMenu } from "@/lib/places";
+import { pathIn } from "@/lib/seo";
 import { SITE_URL } from "@/lib/site";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
@@ -13,8 +14,18 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   // The gifts-from-abroad page is listed only once its switch is on (off by default).
   const sendGiftsOn = sendGiftsEnabledOf(settings);
   const pages = sendGiftsOn ? [...fixed, "/send-gifts-to-dharan"] : fixed;
+
+  /** One address in both languages, each entry naming the other as its alternate. */
+  const both = (p: string, changeFrequency: "weekly" | "daily", priority: number): MetadataRoute.Sitemap => {
+    const languages = { en: `${SITE_URL}${pathIn("en", p)}`, ne: `${SITE_URL}${pathIn("ne", p)}` };
+    return [
+      { url: languages.en, changeFrequency, priority, alternates: { languages } },
+      { url: languages.ne, changeFrequency, priority, alternates: { languages } },
+    ];
+  };
+
   return [
-    ...pages.filter((p) => p !== "/liquor" || liquorOn).map((p) => ({ url: `${SITE_URL}${p}`, changeFrequency: "weekly" as const, priority: p === "" ? 1 : 0.8 })),
-    ...places.filter((p) => hasMenu(p) && (liquorOn || p.type !== "liquor")).map((p) => ({ url: `${SITE_URL}/p/${p.slug}`, changeFrequency: "daily" as const, priority: 0.7 })),
+    ...pages.filter((p) => p !== "/liquor" || liquorOn).flatMap((p) => both(p, "weekly", p === "" ? 1 : 0.8)),
+    ...places.filter((p) => hasMenu(p) && (liquorOn || p.type !== "liquor")).flatMap((p) => both(`/p/${p.slug}`, "daily", 0.7)),
   ];
 }

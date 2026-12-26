@@ -13,7 +13,16 @@ export default function LangToggle() {
   function set(l: "en" | "ne") {
     document.cookie = `${LOCALE_COOKIE}=${l}; path=/; max-age=31536000; samesite=lax`;
     track("language_changed", { to: l });
-    router.refresh();
+    // Each language has its own address (English at /food, Nepali at /ne/food), so the button moves the
+    // visitor to the matching one. A full page load, not a client-side switch: the /ne address is a rewrite
+    // of the English page, and moving between the two is only faithful when the server renders the new page
+    // (which is also how <html lang> gets set).
+    const p = window.location.pathname;
+    const isNe = p === "/ne" || p.startsWith("/ne/");
+    const english = (isNe ? p.replace(/^\/ne(?=\/|$)/, "") : p) || "/";
+    const target = l === "ne" ? (english === "/" ? "/ne" : `/ne${english}`) : english;
+    if (target === p) router.refresh();
+    else window.location.assign(target + window.location.search);
   }
 
   const base = "min-h-[44px] px-3 text-sm font-semibold transition-colors";

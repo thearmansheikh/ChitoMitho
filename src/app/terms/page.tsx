@@ -1,13 +1,14 @@
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import PageHeader from "@/components/ui/PageHeader";
-import { pageMeta } from "@/lib/seo";
+import { localizedMeta } from "@/lib/meta";
 
-export const metadata: Metadata = pageMeta({
-  title: "Terms of service",
-  path: "/terms",
-  description: "The simple rules for ordering with Chitto Mitho: prices, delivery charge and time, payment, changes, problems and offers."
-});
+export async function generateMetadata(): Promise<Metadata> {
+  return localizedMeta("/terms", {
+    title: "Terms of service",
+    description: "The simple rules for ordering with Chitto Mitho: prices, delivery charge and time, payment, changes, problems and offers."
+  });
+}
 
 const COUNT = 10;
 
