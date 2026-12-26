@@ -54,7 +54,7 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = { themeColor: "#2E5A9C", width: "device-width", initialScale: 1 };
 
-const TEXT_ONLY = ["help", "privacy", "terms", "areasPage", "about", "promise"];
+const TEXT_ONLY = ["help", "privacy", "terms", "areasPage", "about", "promise", "guide", "dishPage", "areaPage"];
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const locale = await getLocale();
@@ -75,6 +75,8 @@ export default async function RootLayout({ children }: { children: React.ReactNo
     logo: `${SITE_URL}/icons/icon-512.png`,
     telephone: s.phone_numbers.map((p) => `+977${p}`),
     priceRange: "Rs.",
+    currenciesAccepted: "NPR",
+    paymentAccepted: "Cash, QR (eSewa, Khalti, Fonepay)",
     address: { "@type": "PostalAddress", addressLocality: "Dharan", addressCountry: "NP" },
     areaServed: ["Dharan", "Itahari", "Biratnagar"].map((n) => ({ "@type": "City", name: n })),
     openingHoursSpecification: week

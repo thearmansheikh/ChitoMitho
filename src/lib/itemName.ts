@@ -31,3 +31,12 @@ export function displayName(name: string): string {
     })
     .join("");
 }
+
+/**
+ * What a screen reader reads for an item's photo: the dish as the page names it, and the shop it comes
+ * from when that is known ("Veg Momo — Saze Restro"). The dish name is already in the page's language.
+ */
+export function photoAlt(name: string, placeName?: string | null): string {
+  const p = (placeName ?? "").trim();
+  return p ? `${name} — ${p}` : name;
+}

@@ -21,6 +21,8 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 const GROUPS: AreaGroup[] = ["dharan", "itahari", "biratnagar", "nearby"];
+/** Groups that have a page of their own under /areas. */
+const CITY_PAGES: AreaGroup[] = ["dharan", "itahari", "biratnagar"];
 const MAP_QUERY: Partial<Record<AreaGroup, string>> = {
   dharan: "Dharan, Nepal",
   itahari: "Itahari, Nepal",
@@ -51,7 +53,14 @@ export default async function AreasPage() {
           return (
             <div key={g} className="space-y-3 rounded-2xl bg-white p-4 shadow-card ring-1 ring-slate-200/70">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <h3 className="text-lg font-bold">{t(`groups.${g}`)}</h3>
+                <h3 className="text-lg font-bold">
+                  {/* The three towns have a page of their own; nearby areas have none. */}
+                  {CITY_PAGES.includes(g) ? (
+                    <Link href={`/areas/${g}`} className="text-brand-blue underline-offset-2 hover:underline">{t(`groups.${g}`)}</Link>
+                  ) : (
+                    t(`groups.${g}`)
+                  )}
+                </h3>
                 {q && (
                   <a
                     href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(q)}`}

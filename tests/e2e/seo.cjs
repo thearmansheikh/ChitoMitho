@@ -18,7 +18,7 @@ const head = (html) => ({
 });
 const get = async (p) => { const r = await fetch(BASE + p, { redirect: "manual" }); return { status: r.status, text: await r.text(), type: r.headers.get("content-type") || "" }; };
 
-const PUBLIC = ["/", "/food", "/groceries", "/gifts", "/parcel", "/anything", "/about", "/promise", "/partner", "/areas", "/help", "/privacy", "/terms", "/p/the-chicken-box", "/p/sam-cafe-restro", "/p/sweet-treats", "/p/saze-restro"];
+const PUBLIC = ["/", "/food", "/groceries", "/gifts", "/parcel", "/anything", "/about", "/promise", "/partner", "/areas", "/help", "/privacy", "/terms", "/p/the-chicken-box", "/p/sam-cafe-restro", "/p/sweet-treats", "/p/saze-restro" , "/food/momo", "/food/pizza", "/food/burger", "/food/cake", "/areas/dharan", "/areas/itahari", "/areas/biratnagar"];
 
 (async () => {
   const seenTitles = new Map(), seenDescs = new Map();
@@ -122,6 +122,51 @@ const PUBLIC = ["/", "/food", "/groceries", "/gifts", "/parcel", "/anything", "/
   ok("/ne/admin: sends visitors to the one admin address", neAdmin.status >= 300 && neAdmin.status < 400, String(neAdmin.status));
   ok("sitemap.xml: lists the Nepali address of every page it lists in English", PUBLIC.every((p) => paths.includes(p === "/" ? "/ne" : `/ne${p}`)), JSON.stringify(PUBLIC.filter((p) => !paths.includes(p === "/" ? "/ne" : `/ne${p}`))));
   ok("sitemap.xml: every Nepali entry carries the hreflang pair", /<loc>[^<]*\/ne\/food<\/loc>\s*<xhtml:link rel="alternate" hreflang="en" href="[^"]*\/food" \/>\s*<xhtml:link rel="alternate" hreflang="ne" href="[^"]*\/ne\/food"/.test(sm.text), sm.text.slice(0, 300));
+
+
+  // ---- Prompt 6: the plain-words blocks, the dish pages, the town pages, the menu data and the sitemap dates
+  const txt = (html) => decode(html.replace(/<script[\s\S]*?<\/script>/g, "").replace(/<[^>]+>/g, " ")).replace(/\s+/g, " ").trim();
+  const h1s = (html) => [...html.matchAll(/<h1[^>]*>([\s\S]*?)<\/h1>/g)].map((m) => txt(m[1]));
+  const H1S = { "/food": "Food delivery in Dharan", "/groceries": "Grocery delivery in Dharan", "/gifts": "Cake, flower and gift delivery in Dharan", "/parcel": "Parcel pick-up and drop in Dharan" };
+  for (const [p, want] of Object.entries(H1S)) {
+    const html = (await get(p)).text;
+    ok(`${p}: one h1, exactly "${want}"`, JSON.stringify(h1s(html)) === JSON.stringify([want]), JSON.stringify(h1s(html)));
+    const block = (html.match(new RegExp(`<section[^>]*data-guide="${p.slice(1)}"[\\s\\S]*?</section>`)) || [""])[0];
+    // Everything a reader learns before the three questions: what, where, hours, charge, paying.
+    const prose = txt(block.split("<details")[0]);
+    const words = prose.split(" ").filter((w) => w.length > 1).length;
+    ok(`${p}: plain-words text below the tools (${words} words, 120-250)`, words >= 120 && words <= 250, String(words));
+    ok(`${p}: three short questions and a link to the areas`, (block.match(/<details/g) || []).length === 3 && /href="\/areas"/.test(block), block.slice(0, 120));
+  }
+  const homeHtml = (await get("/")).text;
+  for (const d of ["momo", "pizza", "burger", "cake"]) {
+    const r = await get(`/food/${d}`), h = head(r.text), rows = (r.text.match(/aria-haspopup="dialog"/g) || []).length;
+    ok(`/food/${d}: a dish page built from live menus (200, one h1, at least 5 dishes listed: ${rows})`, r.status === 200 && h1s(r.text).length === 1 && rows >= 5, `${r.status} ${JSON.stringify(h1s(r.text))} rows=${rows}`);
+    ok(`/food/${d}: the home chip links straight to it`, homeHtml.includes(`href="/food/${d}"`));
+  }
+  ok("/food/cake: real cakes only (the cake search does not pull in Pancake)", !/Pancake/i.test(txt((await get("/food/cake")).text)));
+  ok("/food/not-a-dish: a real 404", (await get("/food/not-a-dish")).status === 404);
+  const townText = {};
+  for (const c of ["dharan", "itahari", "biratnagar"]) {
+    const r = await get(`/areas/${c}`), h = head(r.text), body = txt(r.text);
+    townText[c] = body;
+    ok(`/areas/${c}: opens (200) with one h1 and its own address in the sitemap`, r.status === 200 && h1s(r.text).length === 1 && !/noindex/.test(h.robots || ""), `${r.status} ${JSON.stringify(h1s(r.text))}`);
+  }
+  ok("the three town pages are not copies of each other", townText.dharan !== townText.itahari && townText.itahari !== townText.biratnagar && townText.dharan !== townText.biratnagar);
+  ok("Dharan page shows the fixed BPKIHS charge, the other two do not invent one", /BPKIHS/.test(townText.dharan) && /50/.test(townText.dharan) && !/Rs\. 50/.test(townText.itahari) && !/Rs\. 50/.test(townText.biratnagar));
+  ok("sitemap.xml: every address has a lastModified date, and none is in the future", urls.length > 0 && (sm.text.match(/<lastmod>/g) || []).length === urls.length && [...sm.text.matchAll(/<lastmod>([^<]*)<\/lastmod>/g)].every((m) => Date.parse(m[1]) <= Date.now() + 86400000), String((sm.text.match(/<lastmod>/g) || []).length));
+  ok("sitemap.xml: lists the dish pages and the three town pages with their Nepali addresses", ["/food/momo", "/food/pizza", "/food/burger", "/food/cake", "/areas/dharan", "/areas/itahari", "/areas/biratnagar"].every((p) => paths.includes(p) && paths.includes("/ne" + p)), JSON.stringify(paths.filter((p) => /^\/(food\/(momo|pizza|burger|cake)|areas\/)/.test(p))));
+  const placeHtml = (await get("/p/the-chicken-box")).text;
+  const placeLd = head(placeHtml).jsonLd.flatMap((s) => { try { const j = JSON.parse(s); return Array.isArray(j) ? j : [j]; } catch { return []; } });
+  const menuLd = placeLd.find((x) => x && x["@type"] === "Menu");
+  const menuItems = menuLd ? menuLd.hasMenuSection.flatMap((s) => s.hasMenuItem) : [];
+  const visiblePrices = new Set([...txt(placeHtml).matchAll(/Rs\. ([\d,]+)/g)].map((m) => Number(m[1].replace(/,/g, ""))));
+  ok("Café page: a Menu with sections and items (Menu, MenuSection, MenuItem)", !!menuLd && menuLd.hasMenuSection.length > 0 && menuItems.length > 20, menuLd ? `${menuLd.hasMenuSection.length} sections, ${menuItems.length} items` : "none");
+  ok("Café page: every MenuItem has a price in NPR that is on the page", menuItems.length > 0 && menuItems.every((i) => i.offers && i.offers.priceCurrency === "NPR" && typeof i.offers.price === "number" && visiblePrices.has(i.offers.price)), JSON.stringify(menuItems.find((i) => !(i.offers && visiblePrices.has(i.offers.price)))));
+  ok("Café page: the menu data names the café and nothing else", !!menuLd && menuLd.name === "The Chicken Box menu" && placeLd.some((x) => x && x.hasMenu && x.hasMenu["@id"] === menuLd["@id"]), menuLd && menuLd.name);
+  ok("Nowhere on the site is there star-rating or review markup for our own business", !/aggregateRating|"@type":\s*"Review"/.test(placeHtml + homeHtml));
+  ok("Home: LocalBusiness names TikTok and Instagram and gives no street address", (() => { const b = head(homeHtml).jsonLd.flatMap((s) => { try { const j = JSON.parse(s); return Array.isArray(j) ? j : [j]; } catch { return []; } }).find((x) => x && x["@type"] === "LocalBusiness"); return !!b && b.sameAs.some((u) => /tiktok\.com/.test(u)) && b.sameAs.some((u) => /instagram\.com/.test(u)) && !b.address.streetAddress; })());
+  ok("Related pages: food links to areas, gifts links to cakes, help links to the promise", (await get("/gifts")).text.includes('href="/food/cake"') && (await get("/help")).text.includes('href="/promise"'));
 
   const failed = results.filter((x) => !x).length;
   console.log(`\n${results.length - failed}/${results.length} checks passed`);

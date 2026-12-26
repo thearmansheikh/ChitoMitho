@@ -1,4 +1,5 @@
 import Image from "next/image";
+import { photoAlt } from "@/lib/itemName";
 import { getLocale, getTranslations } from "next-intl/server";
 import { getGroceryProducts, getPlaces } from "@/lib/data";
 import { formatNPR } from "@/lib/format";
@@ -39,7 +40,7 @@ export default async function GroceryProducts() {
               return (
                 <li key={p.id} className="flex items-center gap-3 rounded-2xl bg-white p-3 shadow-card ring-1 ring-slate-200/70">
                   {p.image_url ? (
-                    <Image src={p.image_url} alt={name} width={56} height={56} className="h-14 w-14 flex-none rounded-xl object-cover" />
+                    <Image src={p.image_url} alt={photoAlt(name)} width={56} height={56} className="h-14 w-14 flex-none rounded-xl object-cover" />
                   ) : (
                     <DishTile text={name} type="grocery" />
                   )}

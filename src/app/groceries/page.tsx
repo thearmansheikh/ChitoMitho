@@ -7,6 +7,7 @@ import ServiceIcon from "@/components/ui/ServiceIcon";
 import { localizedMeta } from "@/lib/meta";
 import { getSettings } from "@/lib/data";
 import GroceryProducts from "@/components/shop/GroceryProducts";
+import ServiceGuide from "@/components/guide/ServiceGuide";
 
 export async function generateMetadata(): Promise<Metadata> {
   return localizedMeta("/groceries", {
@@ -25,6 +26,7 @@ export default async function GroceriesPage() {
       <ShoppingList whatsapp={settings.whatsapp_number} />
       <GroceryProducts />
       <TypeMenus type="grocery" searchable />
+      <ServiceGuide page="groceries" />
     </div>
   );
 }

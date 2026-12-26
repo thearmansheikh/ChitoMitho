@@ -1,3 +1,4 @@
+import Link from "next/link";
 import WhatsAppLink from "@/components/WhatsAppLink";
 import { callNumbers } from "@/lib/contact";
 import type { Metadata } from "next";
@@ -51,6 +52,10 @@ export default async function HelpPage() {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }}
       />
       <PageHeader icon="❓" tone="blue" title={t("title")} subtitle={t("intro")} />
+
+      <p className="text-sm text-slate-600">
+        <Link href="/promise" className="font-semibold text-brand-blue underline-offset-2 hover:underline">{t("promiseLink")}</Link>
+      </p>
 
       <div className="space-y-3">
         {items.map((x, i) => (

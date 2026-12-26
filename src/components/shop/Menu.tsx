@@ -47,6 +47,7 @@ export default async function Menu({ place, categories, items, showTitle = false
                 key={i.id}
                 item={{ name: i.name, name_ne: i.name_ne, description: i.description, image_url: i.image_url, is_available: i.is_available, options: i.options, unit: i.unit }}
                 placeType={place.type}
+                placeName={pick(place.name, place.name_ne, locale)}
                 tileText={`${i.name} ${i.name_ne ?? ""} ${g.label}`}
                 line={{
                   itemId: i.id, placeId: place.id, placeName: place.name, placeNameNe: place.name_ne, placeSlug: place.slug,

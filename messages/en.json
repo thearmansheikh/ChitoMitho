@@ -65,11 +65,11 @@
     "anything": "Order Anything"
   },
   "pages": {
-    "foodTitle": "Food",
+    "foodTitle": "Food delivery in Dharan",
     "foodIntro": "Cafés and restaurants delivering to you.",
-    "groceriesTitle": "Groceries",
+    "groceriesTitle": "Grocery delivery in Dharan",
     "liquorTitle": "Liquor",
-    "giftsTitle": "Gifts & Flowers",
+    "giftsTitle": "Cake, flower and gift delivery in Dharan",
     "noPlaces": "No places available right now.",
     "comingSoon": "Menu coming soon",
     "comingSoonBody": "This menu is not on the website yet. Message us on WhatsApp and we will arrange your order.",
@@ -87,7 +87,8 @@
     "clear": "Clear search",
     "results": "{count, plural, one {# item} other {# items}} for “{query}”",
     "none": "Nothing found",
-    "noneHint": "Try a simpler word, or type your own shopping list above and we will buy it for you."
+    "noneHint": "Try a simpler word, or type your own shopping list above and we will buy it for you.",
+    "menuName": "{place} menu"
   },
   "groceries": {
     "listTitle": "Type your shopping list",
@@ -269,7 +270,8 @@
     "stuckBody": "Message us on WhatsApp or call. We reply during opening hours.",
     "a4Week": "Our opening hours are: {schedule}. All times are Nepal time. You can browse any time, but orders can only be sent while we are open.",
     "a3From": "The delivery charge starts from {amount}. The exact charge depends on your location, inside Dharan or outside Dharan, and on your order. We confirm the exact amount on WhatsApp before a rider is sent.",
-    "fixedCharges": "Fixed delivery charges: {list}."
+    "fixedCharges": "Fixed delivery charges: {list}.",
+    "promiseLink": "Read our delivery promise"
   },
   "orderPrivacy": {
     "saved": "When you send an order, we save your name, phone number, address and items so we can deliver it. Only our team can see them, and we never sell them.",
@@ -591,7 +593,7 @@
     "closedLaterOnly": "We are closed right now, so please choose a time for later."
   },
   "parcel": {
-    "title": "Parcel / Pick & Drop",
+    "title": "Parcel pick-up and drop in Dharan",
     "intro": "We pick it up and drop it anywhere in our delivery area.",
     "pickup": "Pickup place",
     "pickupHelp": "Where should we collect it?",
@@ -827,5 +829,126 @@
     "waCard": "Card message",
     "waTotal": "Items total",
     "waDelivery": "(Delivery charge confirmed on WhatsApp)"
+  },
+  "guide": {
+    "hoursLabel": "Opening hours",
+    "chargeLabel": "Delivery charge",
+    "payLabel": "Paying",
+    "areasLink": "See every area we deliver to",
+    "chargeUnknown": "It depends on the distance and the size of your order. The exact amount is confirmed on WhatsApp before the rider leaves.",
+    "food": {
+      "heading": "How food ordering works",
+      "p1": "We collect food from cafés and restaurants in Dharan and bring it to your door. Menus include momo, pizza, burgers, fried chicken, biryani, noodles, coffee and cold drinks, with every price in Nepali rupees.",
+      "p2": "Add what you want to the basket and press Order on WhatsApp. We reply with the delivery charge and time before a rider is sent.",
+      "areas": "We deliver across Dharan and out to Itahari, Biratnagar, Duhabi and Inaruwa. If your tole is not listed, choose “Other area” and we will tell you on WhatsApp whether we can reach you.",
+      "hours": "Every day, {open} to {close}, Nepal time. The menus can be browsed at any hour.",
+      "charge": "Starts from {amount} and depends on the distance and the size of your order. The exact amount is confirmed on WhatsApp before the rider leaves.",
+      "pay": "Cash or QR (eSewa, Khalti, Fonepay) at the door. No account, no card details.",
+      "faqTitle": "Three quick questions",
+      "q1": "How do I place a food order?",
+      "a1": "Choose a café, tap Add on the dishes you want, then press Order on WhatsApp. Your details stay on this phone, so you type them once.",
+      "q2": "Can I order for later?",
+      "a2": "Yes. Choose Later in your details and pick today or tomorrow, between {open} and {close}, at least 30 minutes from now.",
+      "q3": "How do I change or cancel?",
+      "a3": "Message us as early as you can. We can usually change or cancel before the kitchen starts; once the food is being prepared, it may not be possible."
+    },
+    "groceries": {
+      "heading": "How grocery ordering works",
+      "p1": "Write your shopping list and we buy it for you. Type what you need in the list box, one item per line with the quantity, or add products from the shelf above.",
+      "p2": "If something is not on the website, we check its price in the shop and tell you before buying. Everything comes in the same delivery.",
+      "areas": "We deliver across Dharan and out to Itahari, Biratnagar, Duhabi and Inaruwa. If your tole is not listed, choose “Other area” and we will tell you on WhatsApp whether we can reach you.",
+      "hours": "Every day, {open} to {close}, Nepal time. You can send a list at any hour; it is bought when we open.",
+      "charge": "Starts from {amount} and depends on the distance and the size of your order. The exact amount is confirmed on WhatsApp before the rider leaves.",
+      "pay": "Cash or QR (eSewa, Khalti, Fonepay) at the door. No account, no card details.",
+      "faqTitle": "Three quick questions",
+      "q1": "Can I ask for something that is not listed?",
+      "a1": "Yes. Put it in the shopping list, one item per line, for example “2 kg tomato” or “1 litre milk”. We tell you on WhatsApp if it is unavailable.",
+      "q2": "When will my groceries arrive?",
+      "a2": "The same day, between {open} and {close}. Choose Later to pick a time; we confirm the time and the charge on WhatsApp.",
+      "q3": "Which shops do you buy from?",
+      "a3": "Shops and markets in Dharan. If you want a particular brand, write it beside the item."
+    },
+    "gifts": {
+      "heading": "How gift delivery works",
+      "p1": "Bouquets, cakes and gift sets are shown above with their prices. Every gift order carries a card message, and you choose the date and time it should arrive.",
+      "p2": "Give us the receiver’s name and phone number so the rider can hand it over safely. We confirm the charge and the time with you on WhatsApp first.",
+      "areas": "We deliver across Dharan and out to Itahari, Biratnagar, Duhabi and Inaruwa. If your tole is not listed, choose “Other area” and we will tell you on WhatsApp whether we can reach you.",
+      "hours": "Gifts are delivered every day between {open} and {close}, Nepal time, on the date you choose.",
+      "charge": "Starts from {amount} and depends on the distance and the size of your order. The exact amount is confirmed on WhatsApp before the rider leaves.",
+      "pay": "Cash or QR (eSewa, Khalti, Fonepay) at the door. No account, no card details.",
+      "faqTitle": "Three quick questions",
+      "q1": "Can I choose the date and time?",
+      "a1": "Yes. Pick the day and a time between {open} and {close} when you fill in the gift details.",
+      "q2": "Can I write my own message?",
+      "a2": "Yes. Choose an occasion for an idea, or write your own line; it goes on the card that arrives with the gift.",
+      "q3": "Who do you hand the gift to?",
+      "a3": "The receiver at the address you give, or someone there who takes it for them. The phone number helps the rider call on arrival."
+    },
+    "parcel": {
+      "heading": "How sending a parcel works",
+      "p1": "Tell us where to pick up, where to drop and what the item is. A rider collects it and brings it anywhere in our delivery area. Sizes are small (documents, keys, a phone), medium (a shoebox to a small carton) and large.",
+      "p2": "We do not carry illegal items, weapons or dangerous goods. If you are unsure about something, ask on WhatsApp before you book the rider.",
+      "areas": "We deliver across Dharan and out to Itahari, Biratnagar, Duhabi and Inaruwa. If your tole is not listed, choose “Other area” and we will tell you on WhatsApp whether we can reach you.",
+      "hours": "Every day, {open} to {close}, Nepal time. A parcel can be picked up at any time in those hours.",
+      "charge": "Starts from {amount} and depends on the distance between pickup and drop and the size. The exact amount is confirmed on WhatsApp before the rider leaves.",
+      "pay": "Cash or QR (eSewa, Khalti, Fonepay) at the door. No account, no card details.",
+      "faqTitle": "Three quick questions",
+      "q1": "What can I send?",
+      "a1": "Documents, keys, clothes, small parcels and most everyday items. For anything large or unusual, message us first.",
+      "q2": "Does someone need to be there?",
+      "a2": "Yes, someone should be at the drop address to take the parcel. Add the receiver’s name and phone number so the rider can call.",
+      "q3": "How is the charge worked out?",
+      "a3": "From the distance between pickup and drop, and the size. We confirm the amount on WhatsApp before the rider is sent."
+    },
+    "cakesLink": "See every cake"
+  },
+  "dishPage": {
+    "count": "{count} dishes from {places} places, all delivered in Dharan.",
+    "allFood": "See every café and menu",
+    "seeAreas": "Where we deliver",
+    "momo": {
+      "title": "Momo delivery in Dharan",
+      "lede": "Steamed, kothey, fried, jhol and chilly momo from cafés in Dharan, with prices, delivered to your door."
+    },
+    "pizza": {
+      "title": "Pizza delivery in Dharan",
+      "lede": "Cheese, chicken, paneer, mushroom, sausage and margherita pizza from cafés in Dharan, with prices, delivered to your door."
+    },
+    "burger": {
+      "title": "Burger delivery in Dharan",
+      "lede": "Chicken, zinger, veg, paneer and patty burgers from cafés in Dharan, with prices, delivered to your door."
+    },
+    "cake": {
+      "title": "Cake delivery in Dharan",
+      "lede": "Chocolate, black forest, blueberry, red velvet and bento cakes from Sweet Treats in Dharan, delivered on the date you choose."
+    }
+  },
+  "areaPage": {
+    "areasTitle": "Places you can pick when you order",
+    "orderTitle": "What you can order here",
+    "otherTitle": "We also deliver to",
+    "fullList": "See every area we deliver to",
+    "chargeFixed": "Fixed charges: {list}, confirmed on WhatsApp.",
+    "dharan": {
+      "title": "Delivery in Dharan",
+      "intro": "Food, groceries, cakes and parcels, delivered across Dharan every day.",
+      "body": "Chitto Mitho delivers inside Dharan to the wards and areas listed below. Orders are collected from the cafés, restaurants and cake shop in town and brought to your door by a rider.",
+      "how": "Choose your ward or tole from the list when you order.",
+      "charge": "Delivery inside Dharan starts from {amount} and depends on your tole and the size of your order. We confirm the exact amount on WhatsApp before a rider leaves."
+    },
+    "itahari": {
+      "title": "Delivery in Itahari",
+      "intro": "We come to Itahari from Dharan with food, groceries, gifts and parcels.",
+      "body": "Itahari is outside Dharan, so there are no wards to pick: the charge is set by the distance and the size of your order rather than by a fixed rate.",
+      "how": "Choose Itahari as your area when you order. If you are outside the town, choose “Other area” and type where you are — we will tell you on WhatsApp whether we can reach you.",
+      "charge": "The charge from Dharan to Itahari is set by the distance and the size of your order. We confirm the exact amount on WhatsApp before a rider leaves."
+    },
+    "biratnagar": {
+      "title": "Delivery in Biratnagar",
+      "intro": "We deliver to Biratnagar from Dharan: food, groceries, gifts and parcels.",
+      "body": "Biratnagar is the longest run we make from Dharan, so every charge is quoted for your exact address rather than taken from a fixed list.",
+      "how": "Choose Biratnagar as your area when you order. If you are outside the town, choose “Other area” and type where you are — we will tell you on WhatsApp whether we can reach you.",
+      "charge": "The charge from Dharan to Biratnagar is set by the distance and the size of your order. We confirm the exact amount on WhatsApp before a rider leaves."
+    }
   }
 }

@@ -6,7 +6,7 @@ import { useLocale, useTranslations } from "next-intl";
 import type { BasketLine } from "@/context/BasketContext";
 import { formatNPR } from "@/lib/format";
 import { pick } from "@/lib/names";
-import { displayName } from "@/lib/itemName";
+import { displayName, photoAlt } from "@/lib/itemName";
 import { cleanOptions } from "@/lib/options";
 import type { PlaceType } from "@/types/db";
 import DishTile from "@/components/ui/DishTile";
@@ -14,11 +14,13 @@ import AddToBasket from "./AddToBasket";
 import ItemSheet, { type SheetItem } from "./ItemSheet";
 
 /** One menu item. Tapping the picture or name opens its detail sheet; the button on the right adds it. */
-export default function ItemRow({ item, line, placeType, tileText }: {
+export default function ItemRow({ item, line, placeType, tileText, placeName }: {
   item: SheetItem;
   line: Omit<BasketLine, "qty" | "note">;
   placeType: PlaceType;
   tileText: string;
+  /** The shop the dish comes from, so the photo's alt text says whose dish it is. */
+  placeName?: string | null;
 }) {
   const locale = useLocale();
   const t = useTranslations("itemSheet");
@@ -35,7 +37,7 @@ export default function ItemRow({ item, line, placeType, tileText }: {
         className="flex min-w-0 flex-1 items-center gap-3 rounded-xl text-left"
       >
         {item.image_url ? (
-          <Image src={item.image_url} alt={name} width={72} height={72} loading="lazy" className={`h-[72px] w-[72px] flex-none rounded-xl object-cover ${available ? "" : "opacity-50 grayscale"}`} />
+          <Image src={item.image_url} alt={photoAlt(name, placeName)} width={72} height={72} loading="lazy" className={`h-[72px] w-[72px] flex-none rounded-xl object-cover ${available ? "" : "opacity-50 grayscale"}`} />
         ) : (
           <DishTile text={tileText} type={placeType} className={`h-[72px] w-[72px] ${available ? "" : "opacity-50 grayscale"}`} />
         )}

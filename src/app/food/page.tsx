@@ -6,6 +6,7 @@ import FoodBrowser from "@/components/shop/FoodBrowser";
 import PageHeader from "@/components/ui/PageHeader";
 import ServiceIcon from "@/components/ui/ServiceIcon";
 import { localizedMeta } from "@/lib/meta";
+import ServiceGuide from "@/components/guide/ServiceGuide";
 
 export async function generateMetadata(): Promise<Metadata> {
   return localizedMeta("/food", {
@@ -35,6 +36,7 @@ export default async function FoodPage({ searchParams }: { searchParams: Promise
       ) : (
         <FoodBrowser places={places} categories={categories} items={items} initialQuery={initialQuery} whatsapp={settings.whatsapp_number} searchPlaces={searchPlaces} searchCategories={searchCategories} searchItems={searchItems} />
       )}
+      <ServiceGuide page="food" />
     </div>
   );
 }
