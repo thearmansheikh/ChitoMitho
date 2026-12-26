@@ -221,6 +221,8 @@ export default function SendOrder({ service, placeId, itemsTotal, build, draft, 
       website: "",
     });
     track("order_submitted", { service, items: order?.items.length ?? 0 });
+    // Remembers that an order was sent: the "add to home screen" hint only ever appears after one.
+    try { localStorage.setItem("cm-order-sent", "1"); } catch { /* private mode: the hint simply waits */ }
     openWhatsApp(url);
     setSentUrl(url);
     setSentRef(pending.ref);

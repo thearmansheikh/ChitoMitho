@@ -950,5 +950,17 @@
       "how": "Choose Biratnagar as your area when you order. If you are outside the town, choose “Other area” and type where you are — we will tell you on WhatsApp whether we can reach you.",
       "charge": "The charge from Dharan to Biratnagar is set by the distance and the size of your order. We confirm the exact amount on WhatsApp before a rider leaves."
     }
+  },
+  "offline": {
+    "title": "You are offline",
+    "body": "We can’t reach the internet right now. Call us or open WhatsApp — both work on a phone signal without data.",
+    "hint": "When you are back online, reload the page and it will load by itself."
+  },
+  "install": {
+    "title": "Add Chitto Mitho to your home screen",
+    "body": "Order in two taps next time — no app store, no download.",
+    "how": "In Chrome, tap the three dots, then Add to Home screen. On an iPhone, tap Share, then Add to Home Screen.",
+    "add": "Add to home screen",
+    "dismiss": "Don’t show again"
   }
 }

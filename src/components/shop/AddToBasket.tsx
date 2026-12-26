@@ -1,10 +1,14 @@
 "use client";
 
 import { useState } from "react";
+import dynamic from "next/dynamic";
 import { useTranslations } from "next-intl";
 import { lineKey, useBasket, type BasketLine } from "@/context/BasketContext";
 import { cleanOptions } from "@/lib/options";
-import ItemSheet, { type SheetItem } from "./ItemSheet";
+import type { SheetItem } from "./ItemSheet";
+
+// The detail sheet (picture, choices, note, quantity) is only downloaded when a dish is opened.
+const ItemSheet = dynamic(() => import("./ItemSheet"));
 import { track } from "@/lib/track";
 
 export default function AddToBasket({ line, available, label, item }: {

@@ -102,6 +102,7 @@ export default function SendGiftForm({ whatsapp, areas, openTime, closeTime }: {
       keep_surprise: f.surprise, want_photo: f.photo,
     });
     track("order_submitted", { service: "gifts", items: items.length });
+    try { localStorage.setItem("cm-order-sent", "1"); } catch { /* private mode */ }
     const url = buildWhatsAppUrl(whatsapp, msg);
     window.open(url, "_blank");
     setSent({ url, ref: pending.ref });

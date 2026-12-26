@@ -6,6 +6,8 @@ import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import BottomBar from "@/components/BottomBar";
 import CookieConsent from "@/components/CookieConsent";
+import ServiceWorker from "@/components/ServiceWorker";
+import InstallHint from "@/components/InstallHint";
 import TrackVisit from "@/components/TrackVisit";
 import { BasketProvider } from "@/context/BasketContext";
 import { getSettings } from "@/lib/data";
@@ -108,6 +110,8 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             <main id="main" className="mx-auto max-w-3xl px-4 py-6">{children}</main>
             <Footer />
             <CookieConsent />
+            <InstallHint />
+            <ServiceWorker />
             <BottomBar />
           </BasketProvider>
         </NextIntlClientProvider>

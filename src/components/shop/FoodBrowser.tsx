@@ -22,17 +22,18 @@ import { track } from "@/lib/track";
 const clean = (s: string) => s.toLowerCase().trim();
 
 /** Search and browse: type a word or tap a craving, see matching dishes and cafés from everywhere at once. */
-export default function FoodBrowser({ places, categories, items, initialQuery, whatsapp, searchPlaces, searchItems, searchCategories }: {
+export default function FoodBrowser({ places, categories, items, initialQuery, whatsapp, searchPlaces }: {
+  /** The cafés and restaurants listed on this page. */
   places: Place[];
+  /** Every category on the site (cafés, bakery, gift shop): the menus and the search both read from it. */
   categories: Category[];
+  /** Every orderable item on the site, sent once. Items that belong to a café are the ones this page lists. */
   items: Item[];
   initialQuery: string;
   /** The shop's WhatsApp number, for "can't find it? ask us". */
   whatsapp: string;
-  /** What search looks through: every place and section (cafés, bakery, gifts), not just the food list. */
+  /** Every visible place, for search (a cake from the bakery answers a search made here). */
   searchPlaces?: Place[];
-  searchItems?: Item[];
-  searchCategories?: Category[];
 }) {
   const t = useTranslations("food");
   const pg = useTranslations("pages");
@@ -60,8 +61,8 @@ export default function FoodBrowser({ places, categories, items, initialQuery, w
   // description/category/shop match, then a partial letter match; available items first within a rank.
   const searchIndex = useMemo(() => {
     const sPlaces = searchPlaces ?? places;
-    const sCats = searchCategories ?? categories;
-    const sItems = searchItems ?? items;
+    const sCats = categories;
+    const sItems = items;
     const pById = new Map(sPlaces.map((p) => [p.id, p]));
     const cById = new Map(sCats.map((x) => [x.id, x]));
     const rows = sItems.filter((i) => pById.has(i.place_id));
@@ -75,7 +76,7 @@ export default function FoodBrowser({ places, categories, items, initialQuery, w
         return { name: i.name, nameNe: i.name_ne, description: i.description, category: cat?.name, categoryNe: cat?.name_ne, place: place.name, placeNe: place.name_ne };
       }),
     };
-  }, [places, categories, items, searchPlaces, searchCategories, searchItems]);
+  }, [places, categories, items, searchPlaces]);
 
   const matchedItems = useMemo(() => {
     if (!searching) return [];
@@ -104,7 +105,10 @@ export default function FoodBrowser({ places, categories, items, initialQuery, w
   }, [ordered, categories, searching, words]);
 
   // Places that have a menu to show come first; the rest sit under their own heading so the list never looks half empty.
-  const menuPlaceIds = useMemo(() => new Set(items.map((i) => i.place_id)), [items]);
+  const menuPlaceIds = useMemo(() => {
+    const foodIds = new Set(places.map((p) => p.id));
+    return new Set(items.filter((i) => foodIds.has(i.place_id)).map((i) => i.place_id));
+  }, [items, places]);
   const placesWithMenu = searching ? matchedPlaces : matchedPlaces.filter((p) => menuPlaceIds.has(p.id));
   const placesWithoutMenu = searching ? [] : matchedPlaces.filter((p) => !menuPlaceIds.has(p.id));
 

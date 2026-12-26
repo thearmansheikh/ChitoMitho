@@ -208,7 +208,8 @@ export const getMenu = unstable_cache(
     const c = sb();
     const [cats, items] = await Promise.all([
       c.from("categories").select("*").in("place_id", placeIds).order("sort_order"),
-      c.from("items").select("*").in("place_id", placeIds).order("sort_order").order("name"),
+      // Only the columns a page actually shows: sort order and creation dates stay in the database, off the wire.
+      c.from("items").select("id,place_id,category_id,name,name_ne,description,unit,price_npr,image_url,is_available,options").in("place_id", placeIds).order("sort_order").order("name"),
     ]);
     if (cats.error || items.error) console.error("getMenu", cats.error?.message, items.error?.message);
     return { categories: (cats.data as Category[]) ?? [], items: (items.data as Item[]) ?? [] };

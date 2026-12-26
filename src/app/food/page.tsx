@@ -20,10 +20,10 @@ export default async function FoodPage({ searchParams }: { searchParams: Promise
   const settings = await getSettings();
   const mode = noMenuModeOf(settings);
   const places = visiblePlaces(await getPlaces("food"), mode);
-  const { categories, items } = await getMenu(places.map((p) => p.id));
-  // Search looks through everything we sell — every café, the bakery and gifts — not only the menus listed here.
+  // Search looks through everything we sell — every café, the bakery and gifts. One list of items and categories
+  // goes to the browser; FoodBrowser works out which of it belongs to the cafés listed on this page.
   const searchPlaces = visiblePlaces(await getPlaces(), mode);
-  const { categories: searchCategories, items: searchItems } = await getMenu(searchPlaces.map((p) => p.id));
+  const { categories, items } = await getMenu(searchPlaces.map((p) => p.id));
   const { q } = await searchParams;
   const raw = Array.isArray(q) ? q[0] : q;
   const initialQuery = (raw ?? "").slice(0, 60);
@@ -34,7 +34,7 @@ export default async function FoodPage({ searchParams }: { searchParams: Promise
       {places.length === 0 ? (
         <p className="rounded-2xl bg-white p-6 text-center text-slate-500 shadow-card">{t("noPlaces")}</p>
       ) : (
-        <FoodBrowser places={places} categories={categories} items={items} initialQuery={initialQuery} whatsapp={settings.whatsapp_number} searchPlaces={searchPlaces} searchCategories={searchCategories} searchItems={searchItems} />
+        <FoodBrowser places={places} categories={categories} items={items} initialQuery={initialQuery} whatsapp={settings.whatsapp_number} searchPlaces={searchPlaces} />
       )}
       <ServiceGuide page="food" />
     </div>

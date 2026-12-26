@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import { useState } from "react";
+import dynamic from "next/dynamic";
 import { useLocale, useTranslations } from "next-intl";
 import type { BasketLine } from "@/context/BasketContext";
 import { formatNPR } from "@/lib/format";
@@ -11,7 +12,9 @@ import { cleanOptions } from "@/lib/options";
 import type { PlaceType } from "@/types/db";
 import DishTile from "@/components/ui/DishTile";
 import AddToBasket from "./AddToBasket";
-import ItemSheet, { type SheetItem } from "./ItemSheet";
+import type { SheetItem } from "./ItemSheet";
+
+const ItemSheet = dynamic(() => import("./ItemSheet"));
 
 /** One menu item. Tapping the picture or name opens its detail sheet; the button on the right adds it. */
 export default function ItemRow({ item, line, placeType, tileText, placeName }: {
