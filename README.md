@@ -124,6 +124,27 @@ The EN / नेपाली button moves the visitor to the matching address wit
 address sets the language cookie, so a Nepali visitor stays in Nepali as they browse on — the links inside a page
 keep their English address, though.
 
+## Pages that come from the data
+
+Some pages are not files you edit one by one — they are built from the menus and the area list, so they stay true
+without anyone remembering to update them:
+
+- **`/food/momo`, `/food/pizza`, `/food/burger`, `/food/cake`** (`src/app/food/[dish]/page.tsx`, `src/lib/dishes.ts`).
+  Each lists every dish the site's own search finds for that word, grouped by shop, with the normal add-to-basket
+  row. A page only exists while at least **5** real dishes match (`MIN_DISHES`) — fewer, and the address is a 404 and
+  is left out of the sitemap. The four home chips link here instead of to a search.
+- **`/areas/dharan`, `/areas/itahari`, `/areas/biratnagar`** (`src/app/areas/[city]/page.tsx`). The wards and toles
+  come from the `areas` table, and the charge wording from the settings: Dharan quotes the "starts from" amount and
+  the fixed charges (BPKIHS Rs. 50), the two towns outside Dharan never show a fixed figure because none is set.
+- **The plain-words block** on `/food`, `/groceries`, `/gifts` and `/parcel` (`src/components/guide/ServiceGuide.tsx`,
+  the `guide` messages): what we deliver, where, hours, how the charge works, how to pay, three short questions. Hours
+  and amounts are read from settings, so the copy can never promise something the shop does not do.
+- **Structured data**: the `LocalBusiness` in `src/app/layout.tsx`; per shop a `FoodEstablishment`/`Store`, a
+  `BreadcrumbList` and a `Menu` with `MenuSection` and `MenuItem` (NPR prices, in-stock/out-of-stock) built from the
+  same rows the page shows.
+- **`lastModified`** in the sitemap: a dated list in `src/app/sitemap.ts` for the fixed pages (move a page's date
+  when you change its words), the newest menu item for a shop page, the newest dish for a dish page.
+
 ## Deploy (Vercel)
 
 The live site deploys automatically each time `main` is pushed to GitHub.
