@@ -74,16 +74,16 @@ done here; both are larger than the rest of this prompt.
 
 ## Checked, against the live site and a local production build
 
-- Service worker: registered and active on the live site after the first visit ( holding  and the two
-  icons). With the local production server stopped mid-session, navigating to  brought up the offline page —
-  "You are offline", two phone links and the WhatsApp buttons. So the fallback is the worker's, not the browser's
-  cache.
+- Service worker: registered and active on the live site after the first visit (`cm-v1`, holding `/offline` and the
+  two icons). With the local production server stopped mid-session, navigating to `/food` brought up the offline
+  page — "You are offline", two phone links and the WhatsApp buttons. So the fallback is the worker's, not the
+  browser's cache.
 - Pages are never cached: a navigation always goes to the network first, so prices, hours and sold-out dishes come
   from the server; the offline page is only the fallback when the network is gone.
-- "Add to home screen" hint (driven with a headless browser on the live site): hidden with an empty phone, hidden
-  after a page with no order sent, shown after  is set, and after "Don't show again" it stays gone
-  on the next load ( written).
--  returns 200, is disallowed in  and is not in the sitemap;  is served (200) and
+- "Add to home screen" hint (driven with a headless browser on the live site): hidden with an empty phone; shown once
+  `cm-order-sent` is set, with the browser's own install prompt or the "where the menu is" line; and after "Don't
+  show again" it stays gone on the next load (`cm-install-hint-off` written).
+- `/offline` returns 200, is disallowed in `robots.txt` and is not in the sitemap; `sw.js` is served (200) and
   registers only in production.
 - E2E on the built site: customer journey 38/38 in English and Nepali, menu text 14/17 (the three failures are the
   missing grocery Rice rows, not this work), SEO 408/408.

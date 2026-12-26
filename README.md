@@ -147,13 +147,14 @@ without anyone remembering to update them:
 
 ## Speed, offline and installing
 
--  (registered by ) shows  when the phone has no signal.
-  Pages always come from the network first — prices and hours must be current — and only the site's own hashed static
-  files and pictures are kept. Never cached: pages, the basket, the admin, the API, "order again", query addresses.
-- "Add to home screen" () appears only after an order was sent, and "Don't show
+- `public/sw.js` (registered by `src/components/ServiceWorker.tsx`) shows `/offline` when the phone has no signal.
+  Pages always come from the network first — prices and hours must be current — and only the site's own hashed
+  static files and pictures are kept. Never cached: pages, the basket, the admin, the API, "order again", query
+  addresses.
+- "Add to home screen" (`src/components/InstallHint.tsx`) appears only after an order was sent, and "Don't show
   again" keeps it away for good.
-- Every animation and transition stops under .
-- Measurements, the before/after table and where the weight still is: .
+- Every animation and transition stops under `prefers-reduced-motion`.
+- Measurements, the before/after table and where the weight still is: `docs/PERFORMANCE.md`.
 
 ## Deploy (Vercel)
 
