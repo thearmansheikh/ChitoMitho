@@ -26,7 +26,7 @@ export default async function Header() {
 
   return (
     <header className="sticky top-0 z-30 border-b border-slate-200/70 bg-white shadow-[0_6px_20px_-14px_rgba(26,43,76,.45)]">
-      <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-2">
+      <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-2 lg:max-xl:gap-2">
         <Link href="/" className="flex flex-none items-center gap-2.5" aria-label={t("name")}>
           <Image src="/icons/logo.png" alt={t("logoAlt")} width={44} height={44} priority className="rounded-full shadow-card" />
           {/* The logo already carries the name, so small phones show the logo alone and keep room for the badge and language toggle. */}
@@ -44,7 +44,7 @@ export default async function Header() {
           {/* On phones these two live in the floating bottom bar; from tablet width up they live here. */}
           <Link
             href="/basket"
-            className="hidden min-h-[44px] items-center gap-1 rounded-xl bg-brand-blue px-4 font-bold text-white shadow-pop transition hover:bg-[#244a82] active:scale-95 md:inline-flex"
+            className="hidden min-h-[44px] items-center gap-1 rounded-xl bg-brand-blue px-4 font-bold text-white shadow-pop transition hover:bg-[#244a82] active:scale-95 md:inline-flex lg:max-xl:px-3"
           >
             <span aria-hidden>🧺</span> {bar("basket")}
             <BasketCount />
@@ -53,7 +53,7 @@ export default async function Header() {
             basketAware
             number={s.whatsapp_number}
             ariaLabel={bar("whatsapp")}
-            className="hidden h-11 w-11 items-center justify-center rounded-full bg-green-700 text-lg text-white transition hover:bg-green-800 active:scale-95 md:inline-flex"
+            className="hidden h-11 w-11 items-center justify-center rounded-full bg-green-700 text-lg text-white transition hover:bg-green-800 active:scale-95 md:inline-flex lg:max-xl:hidden"
           >
             <span aria-hidden>💬</span>
           </WhatsAppLink>
