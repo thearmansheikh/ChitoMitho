@@ -79,7 +79,7 @@ export default function AreasPage() {
           </Field>
           <Field label="Charge note, English (optional)"><input className={inputCls} value={form.note} onChange={(e) => setForm({ ...form, note: e.target.value })} placeholder="e.g. up to 3 km" /></Field>
           <Field label="Charge note, Nepali (optional)"><input className={inputCls} value={form.noteNe} onChange={(e) => setForm({ ...form, noteNe: e.target.value })} /></Field>
-          <p className="text-xs text-slate-500 sm:col-span-4">Leave the charge empty when it depends on distance and the order. A charge is always shown as "usually Rs. X, confirmed on WhatsApp". The note is a short extra line for this area (how far it covers, what makes it more).</p>
+          <p className="text-xs text-slate-500 sm:col-span-4">Leave the charge empty when it depends on distance and the order. A charge is always shown as “usually Rs. X, confirmed on WhatsApp”. The note is a short extra line for this area (how far it covers, what makes it more).</p>
           <div className="flex gap-2 sm:col-span-4">
             <button className={btnPrimary}>{editing ? "Save" : "Add area"}</button>
             {editing && <button type="button" className={btnGhost} onClick={() => { setEditing(null); setForm(EMPTY); }}>Cancel</button>}
