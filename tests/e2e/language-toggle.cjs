@@ -46,10 +46,10 @@ const ok = (n, p, extra = "") => { results.push(p); console.log((p ? "PASS " : "
   await page.goto(BASE + "/food", { waitUntil: "networkidle2" }); await sleep(900);
   const food = await page.$eval("main", (m) => m.innerText);
   ok("Place with a Nepali name (Swad Restro) shows it in Nepali", /स्वाद रेस्ट्रो/.test(food), food.slice(0, 200));
-  ok("Place with no Nepali name (Anzee's Cafe & Bakery) falls back to English, not blank", /Anzee's Cafe & Bakery/.test(food), food.slice(0, 300));
+  ok("Place names on /food are in Nepali (Anzee's Cafe & Bakery shows as एन्जी क्याफे एन्ड बेकरी)", /एन्जी क्याफे एन्ड बेकरी/.test(food) && !/Anzee's Cafe & Bakery/.test(food), food.slice(0, 300));
   await page.goto(BASE + "/p/the-chicken-box", { waitUntil: "networkidle2" }); await sleep(1200);
   const menu = await page.$eval("main", (m) => m.innerText);
-  ok("Menu items with no Nepali name show their English name (nothing is blank)", /Combo 1/.test(menu), menu.slice(0, 200));
+  ok("Menu items show their Nepali name (nothing is blank)", /कम्बो १/.test(menu), menu.slice(0, 200));
   ok("Prices are still shown in Nepali pages", /Rs\.|रु/.test(menu));
 
   // back to English

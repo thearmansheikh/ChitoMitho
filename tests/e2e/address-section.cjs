@@ -70,7 +70,8 @@ const T = LOCALE === "ne"
   const reviewMsg = async () => { await page.waitForSelector("#review-title", { visible: true, timeout: 8000 }); return page.$eval("[role='dialog'] pre", (e) => e.textContent); };
 
   await page.goto(BASE + "/p/the-chicken-box", { waitUntil: "networkidle2", timeout: 90000 }); await sleep(1500);
-  await page.evaluate(() => [...document.querySelectorAll("button")].find((x) => (x.getAttribute("aria-label") || "").startsWith("Add: ") || /^(थप्नुहोस्): Combo 1/.test(x.getAttribute("aria-label") || "")).click());
+  // The quick-add button of Combo 1 / कम्बो १ — the aria-label is "Add: <name>" in English and "थप्नुहोस्: <name>" in Nepali.
+  await page.evaluate((ne) => [...document.querySelectorAll("button")].find((x) => { const l = x.getAttribute("aria-label") || ""; return /^(Add|थप्नुहोस्): /.test(l) && l.endsWith(ne ? ": कम्बो १" : ": Combo 1"); }).click(), LOCALE === "ne");
   await sleep(400);
   await page.goto(BASE + "/basket", { waitUntil: "networkidle2" }); await page.waitForSelector("main li", { timeout: 15000 });
   await page.evaluate(() => [...document.querySelectorAll("main button")].find((x) => /Order on WhatsApp|व्हाट्सएपमा अर्डर/.test(x.textContent)).click());
@@ -109,10 +110,10 @@ const T = LOCALE === "ne"
     if (bp) {
       await page.select('form[role="dialog"] select', bp.v); await sleep(200);
       const ft = await page.$eval('[role="dialog"]', (d) => d.innerText);
-      ok("Choosing BPKIHS shows that delivery there is Rs. 50", (LOCALE === "ne" ? /बीपीकेआईएचएस मा डेलिभरी शुल्क Rs\. 50 हो/ : /Delivery to BPKIHS is Rs\. 50/).test(ft), ft.slice(-400));
+      ok("Choosing BPKIHS shows that delivery there is Rs. 50", (LOCALE === "ne" ? /बीपीकेआईएचएस मा डेलिभरी सामान्यतया Rs\. 50 हुन्छ/ : /Delivery to BPKIHS is usually Rs\. 50/).test(ft), ft.slice(-400));
       await page.select('form[role="dialog"] select', wards.find((o) => o.t === T.ward5).v); await sleep(200);
       const ft2 = await page.$eval('[role="dialog"]', (d) => d.innerText);
-      ok("Choosing a ward does not claim a fixed charge", !/Delivery to .* is Rs\.|मा डेलिभरी शुल्क Rs\. [0-9]+ हो/.test(ft2));
+      ok("Choosing a ward does not claim a fixed charge", !/Delivery to .* is (usually )?Rs\.|मा डेलिभरी सामान्यतया Rs\./.test(ft2));
     }
   }
 

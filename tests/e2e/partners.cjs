@@ -10,7 +10,9 @@ const results = [];
 const ok = (n, p, extra = "") => { results.push(p); console.log((p ? "PASS " : "FAIL ") + n + (extra && !p ? "  -> " + String(extra).slice(0, 400) : "")); };
 const SOON = NE ? /मेनु छिट्टै आउँदैछ/ : /Menu coming soon/;
 // Places that really have a menu on the site, and a dish only they sell (proof the menu rendered).
-const WITH_MENU = { "the-chicken-box": /Combo 1/, "sam-cafe-restro": /Kodo ko Roti/, "sweet-treats": /Bento Cake/, "saze-restro": /Veg Momo - Steam/ };
+const WITH_MENU = NE
+  ? { "the-chicken-box": /कम्बो १/, "sam-cafe-restro": /कोदोको रोटी/, "sweet-treats": /बेन्टो केक/, "saze-restro": /भेज म:म - स्टिम/ }
+  : { "the-chicken-box": /Combo 1/, "sam-cafe-restro": /Kodo ko Roti/, "sweet-treats": /Bento Cake/, "saze-restro": /Veg Momo - Steam/ };
 
 (async () => {
   const browser = await puppeteer.launch({ executablePath: CHROME, headless: "new", args: ["--no-sandbox"] });
@@ -59,7 +61,7 @@ const WITH_MENU = { "the-chicken-box": /Combo 1/, "sam-cafe-restro": /Kodo ko Ro
   // ---------- gifts: the place with no menu gets the card, not an empty section ----------
   await page.goto(BASE + "/gifts", { waitUntil: "networkidle2" }); await sleep(800);
   const gifts = await page.$eval("main", (m) => m.innerText);
-  ok("Gifts: Sweet Treats has a menu of its own now, so it is not labelled coming-soon", /Sweet Treats/.test(gifts));
+  ok("Gifts: Sweet Treats has a menu of its own now, so it is not labelled coming-soon", (NE ? /स्वीट ट्रिट्स/ : /Sweet Treats/).test(gifts));
 
   // ---------- sitemap ----------
   const sm = await (await fetch(BASE + "/sitemap.xml")).text();
